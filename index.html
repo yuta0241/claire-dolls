@@ -42,9 +42,9 @@
   <div class="wrap">
     <a class="brand" href="#top"><svg class="ico" aria-hidden="true"><use href="#bow"/></svg>Claire♡Dolls</a>
     <nav>
-      <a href="#news">NEWS</a>
-      <a href="#schedule">SCHEDULE</a>
+      <!-- <a href="#news">NEWS</a> -->
       <a href="#members">MEMBERS</a>
+      <a href="#schedule">SCHEDULE</a>
       <a href="#videos">VIDEO</a>
       <a href="#music">MUSIC</a>
     </nav>
@@ -66,16 +66,15 @@
         <a class="btn line" href="https://www.youtube.com/@ClaireDolls" target="_blank" rel="noopener">YouTubeを見る</a>
       </div>
     </div>
-    <p class="dolls-cap"><span>MEMBER</span><small>タップでプロフィール</small></p>
-    <ul class="dolls" id="dolls" aria-label="メンバー"></ul>
   </div>
 
-  <section id="news">
+  <section id="members">
     <div class="wrap">
       <div class="eyes" aria-hidden="true"><svg><use href="#eye"/></svg><svg><use href="#eye"/></svg><svg><use href="#eye"/></svg></div>
-      <h2 class="title"><svg class="ico" aria-hidden="true"><use href="#bow"/></svg>NEWS</h2>
-      <p class="title-ja">お知らせ</p>
-      <div class="card"><ul class="list" id="news-list"></ul></div>
+      <h2 class="title"><svg class="ico" aria-hidden="true"><use href="#bow"/></svg>MEMBERS</h2>
+      <p class="title-ja">メンバー紹介</p>
+      <p class="swipe-hint">← スワイプで他のメンバーを見る →<br>タップでプロフィール</p>
+      <div class="members" id="member-list"></div>
     </div>
   </section>
 
@@ -89,17 +88,17 @@
     </div>
   </section>
 
-  <section id="members">
+  <!-- お知らせは一時的に非表示中。再表示するときは下の hidden を消し、上のメニューの NEWS も戻す -->
+  <section id="news" hidden>
     <div class="wrap">
       <div class="eyes" aria-hidden="true"><svg><use href="#eye"/></svg><svg><use href="#eye"/></svg><svg><use href="#eye"/></svg></div>
-      <h2 class="title"><svg class="ico" aria-hidden="true"><use href="#bow"/></svg>MEMBERS</h2>
-      <p class="title-ja">メンバー紹介</p>
-      <p class="swipe-hint">← スワイプで他のメンバーを見る →<br>タップでプロフィール</p>
-      <div class="members" id="member-list"></div>
+      <h2 class="title"><svg class="ico" aria-hidden="true"><use href="#bow"/></svg>NEWS</h2>
+      <p class="title-ja">お知らせ</p>
+      <div class="card"><ul class="list" id="news-list"></ul></div>
     </div>
   </section>
 
-  <section id="videos" class="alt">
+  <section id="videos">
     <div class="wrap">
       <div class="eyes" aria-hidden="true"><svg><use href="#eye"/></svg><svg><use href="#eye"/></svg><svg><use href="#eye"/></svg></div>
       <h2 class="title"><svg class="ico" aria-hidden="true"><use href="#bow"/></svg>VIDEO</h2>
@@ -108,7 +107,7 @@
     </div>
   </section>
 
-  <section id="music">
+  <section id="music" class="alt">
     <div class="wrap">
       <div class="eyes" aria-hidden="true"><svg><use href="#eye"/></svg><svg><use href="#eye"/></svg><svg><use href="#eye"/></svg></div>
       <h2 class="title"><svg class="ico" aria-hidden="true"><use href="#bow"/></svg>MUSIC</h2>

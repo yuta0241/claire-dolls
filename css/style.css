@@ -463,3 +463,5 @@ dialog#daysheet.closing .ds-sheet{animation:pdown .22s ease-in forwards}
   .hero-photo img{aspect-ratio:5/4;object-fit:cover;object-position:50% 62%}
   .hero-card{margin-left:6px;margin-right:6px}
 }
+
+[hidden]{display:none!important}
