@@ -468,3 +468,18 @@ dialog#daysheet.closing .ds-sheet{animation:pdown .22s ease-in forwards}
 }
 
 [hidden]{display:none!important}
+
+/* ===== 誕生日（かわいい表示） ===== */
+.kind-badge.bday{background:linear-gradient(135deg,#ff9ec4,#ffb98a)}
+.cal-marks .bd-mark{font-style:normal;font-size:12px;line-height:1}
+.ev.bday-card{--mc:#f08fb0;text-align:center;overflow:hidden;border:2px dashed color-mix(in srgb,var(--mc) 70%,#fff);
+  background:radial-gradient(circle at 15% 20%,#fff 0 6px,transparent 7px),radial-gradient(circle at 85% 75%,#fff 0 5px,transparent 6px),
+  linear-gradient(160deg,#fff4f9,color-mix(in srgb,var(--mc) 16%,#fff) 70%,#fffaf0);padding:16px 14px 14px;box-shadow:0 8px 20px color-mix(in srgb,var(--mc) 30%,transparent)}
+.bd-conf{display:block;font-size:12px;letter-spacing:.3em;opacity:.8;margin-bottom:2px;white-space:nowrap;overflow:hidden}
+.bd-cake{font-size:44px;line-height:1.1;display:inline-block;animation:bd-bob 2.4s ease-in-out infinite}
+.bd-en{margin:2px 0 4px;font-family:"Fredoka","Zen Maru Gothic",sans-serif;font-weight:600;font-size:11px;letter-spacing:.26em;color:color-mix(in srgb,var(--mc) 75%,#6c70a8)}
+.bday-card .ev-name{margin:0;font-size:18px}
+.bd-msg{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.bd-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mc);border:1px solid rgba(0,0,0,.12);margin-right:5px;vertical-align:-1px}
+@keyframes bd-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.bd-cake{animation:none}}

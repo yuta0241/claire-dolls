@@ -55,8 +55,20 @@ function memberChips(list){
 const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>';
 const postUrl = v => { v = (v||"").trim(); if (!v) return ""; if (/^https?:\/\//.test(v)) return v; return /^\d+$/.test(v) ? `https://x.com/ClaireDolls2024/status/${v}` : ""; };
 const postLink = e => { const u = postUrl(e.post); return u ? `<a class="ev-post" href="${esc(u)}" target="_blank" rel="noopener" aria-label="告知ポストをXで見る" title="告知ポストをXで見る">${X_ICON}<span>告知</span></a>` : ""; };
+function bdayCard(e, id, isNext){
+  const m = memberOf((e.members||[])[0]), c = m ? m.color : "#f08fb0";
+  const days = daysTo(e.date);
+  return `<article class="ev bday-card${isNext ? " next" : ""}" style="--mc:${c}">
+    <span class="bd-conf" aria-hidden="true">🎀 ✦ 🎈 ✦ 🎀 ✦ 🎈</span>
+    <div class="bd-cake" aria-hidden="true">🎂</div>
+    <p class="bd-en">HAPPY BIRTHDAY</p>
+    <h4 class="ev-name">${esc(e.name)}</h4>
+    <p class="bd-msg">${m ? `<span class="bd-dot"></span>${esc(m.colorName)}担当　` : ""}${days > 0 ? `あと${days}日 🎉` : days === 0 ? "今日はお誕生日！🎉" : "おめでとう！🎉"}</p>
+  </article>`;
+}
 function evCard(e, id, isNext){
   const kind = e.kind || "live";
+  if (kind === "birthday") return bdayCard(e, id, false);
   const slots = (e.parts && e.parts.length)
     ? e.parts.map(p => `<span class="slot part"><b>${esc(p.label)}</b>${esc(rangeText(p.time))}${p.note ? `<em>${esc(p.note)}</em>` : ""}</span>`).join("")
     : (e.live || e.meet)
@@ -85,7 +97,7 @@ function evCard(e, id, isNext){
   <article class="ev${isNext ? " next" : ""}${e.major ? " major" : ""} k-${kind}">
     ${e.major ? `<span class="ev-major">★ 重要LIVE</span>` : ""}
     ${isNext ? `<span class="ev-next">NEXT${daysTo(e.date) > 1 ? ` ・ あと${daysTo(e.date)}日` : ""}</span>` : ""}
-    <div class="ev-meta">${KIND[kind] ? `<span class="kind-badge ${kind}">${KIND[kind]}</span>` : ""}${e.start ? `<span class="ev-start">開演 ${esc(e.start)}</span>` : ""}${e.venue ? `<span>${esc(e.venue)}</span>` : ""}</div>
+    <div class="ev-meta">${e.bday ? `<span class="kind-badge bday">🎂 生誕祭</span>` : ""}${KIND[kind] ? `<span class="kind-badge ${kind}">${KIND[kind]}</span>` : ""}${e.start ? `<span class="ev-start">開演 ${esc(e.start)}</span>` : ""}${e.venue ? `<span>${esc(e.venue)}</span>` : ""}</div>
     <h4 class="ev-name">${esc(e.name)}</h4>
     ${memberChips(e.members)}
     ${slots ? `<div class="slots">${slots}</div>` : ""}
@@ -118,7 +130,7 @@ function renderCal(all, inMonth, months, mLabel, nextEv, today){
   for (let d = 1; d <= len; d++) {
     const ds = `${schState.month}-${String(d).padStart(2,"0")}`, evs = byDate[ds] || [], wd = (first + d - 1) % 7;
     const cls = ["cal-day", wd===6?"sat":wd===0?"sun":"", evs.length?"has":"none", ds<today?"past":"", ds===today?"today":"", ds===schState.sel?"sel":""].filter(Boolean).join(" ");
-    const marks = evs.length ? `<span class="cal-marks" aria-hidden="true">${evs.map(e => e.major ? "<b>★</b>" : `<i class="k-${e.kind||"live"}"></i>`).join("")}</span>` : `<span class="cal-marks"></span>`;
+    const marks = evs.length ? `<span class="cal-marks" aria-hidden="true">${evs.map(e => e.major ? "<b>★</b>" : e.kind === "birthday" ? `<em class="bd-mark">🎂</em>` : `<i class="k-${e.kind||"live"}"></i>`).join("")}</span>` : `<span class="cal-marks"></span>`;
     const label = `${m}月${d}日 ${evs.length ? `予定${evs.length}件${evs.some(e=>e.major)?"（重要LIVEあり）":""}` : "予定なし"}`;
     cells += evs.length
       ? `<button type="button" class="${cls}" data-day="${ds}" aria-pressed="${ds===schState.sel}" aria-label="${label}"><span class="n">${d}</span>${marks}</button>`
@@ -126,7 +138,7 @@ function renderCal(all, inMonth, months, mLabel, nextEv, today){
   }
   const head = ["日","月","火","水","木","金","土"].map((w,i) => `<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("");
   const cal = `<div class="cal"><div class="cal-wd">${head}</div><div class="cal-grid">${cells}</div>
-    <p class="cal-legend"><span><i></i>ライブ</span><span><i class="k-cheki"></i>チェキ会</span><span><i class="k-event"></i>イベント</span><span><b>★</b>重要LIVE</span></p></div>`;
+    <p class="cal-legend"><span><i></i>ライブ</span><span><i class="k-cheki"></i>チェキ会</span><span><i class="k-event"></i>イベント</span><span><b>★</b>重要LIVE</span><span>🎂誕生日</span></p></div>`;
   let detail;
   if (!dates.length) detail = `<p class="sch-empty">この月の予定はまだありません</p>`;
   else {
@@ -144,7 +156,7 @@ function renderCal(all, inMonth, months, mLabel, nextEv, today){
 function renderSchedule(){
   const today = todayJST();
   const all = SCHEDULE.map((e,i) => ({...e, _id:"e"+i})).sort((a,b) => sortKey(a).localeCompare(sortKey(b)));
-  const nextEv = all.find(e => e.date >= today);
+  const nextEv = all.find(e => e.date >= today && e.kind !== "birthday");
   const months = [...new Set(all.map(e => e.date.slice(0,7)))];
   if (!schState.month) schState.month = (nextEv ? nextEv.date : (all.at(-1)||{date:today}).date).slice(0,7);
   const years = new Set(months.map(m => m.slice(0,4)));
