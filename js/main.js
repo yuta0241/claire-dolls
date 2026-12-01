@@ -43,7 +43,7 @@ const isMobile = () => window.matchMedia("(max-width:700px)").matches;
 let dayHtmlCache = "";
 const schState = {month:null, showPast:false, majorOnly:false, open:new Set(), view:"cal", sel:null};
 
-const KIND = {live:"", cheki:"チェキ会", event:"イベント"};
+const KIND = {live:"", cheki:"チェキ会", offkai:"オフ会", event:"イベント"};
 const memberOf = n => MEMBERS.find(m => m.name.replace(/\s/g,"") === (n||"").replace(/\s/g,""));
 function memberChips(list){
   if (!list || !list.length) return "";
@@ -138,7 +138,7 @@ function renderCal(all, inMonth, months, mLabel, nextEv, today){
   }
   const head = ["日","月","火","水","木","金","土"].map((w,i) => `<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("");
   const cal = `<div class="cal"><div class="cal-wd">${head}</div><div class="cal-grid">${cells}</div>
-    <p class="cal-legend"><span><i></i>ライブ</span><span><i class="k-cheki"></i>チェキ会</span><span><i class="k-event"></i>イベント</span><span><b>★</b>重要LIVE</span><span>🎂誕生日</span></p></div>`;
+    <p class="cal-legend"><span><i></i>ライブ</span><span><i class="k-cheki"></i>チェキ会</span><span><i class="k-offkai"></i>オフ会</span><span><i class="k-event"></i>イベント</span><span><b>★</b>重要LIVE</span><span>🎂誕生日</span></p></div>`;
   let detail;
   if (!dates.length) detail = `<p class="sch-empty">この月の予定はまだありません</p>`;
   else {

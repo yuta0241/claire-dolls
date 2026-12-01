@@ -50,7 +50,9 @@ def row_to_entry(r):
     g = lambda k: (r.get(k) or "").strip()
     date = g("開催日")
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", date): return None
-    e = {"date": date, "kind": "live", "name": g("イベント名"), "venue": g("会場"), "address": ""}
+    body = g("本文そのまま") + " " + g("イベント名") + " " + g("種類")
+    kind = "offkai" if "オフ会" in body else "cheki" if "チェキ会" in body else "live"
+    e = {"date": date, "kind": kind, "name": g("イベント名"), "venue": g("会場"), "address": ""}
     m = re.search(r"開場\s*(\d{1,2}:\d{2}).*?開演\s*(\d{1,2}:\d{2})", g("開場/開演"))
     if m: e["open"], e["start"] = tm(m[1]), tm(m[2])
     e["live"], e["meet"] = rng(g("出演時間")), rng(g("特典会時間"))
@@ -70,7 +72,7 @@ def main():
     rows = list(csv.DictReader(io.StringIO(fetch(args[0] if args else DEFAULT_URL))))
     src = fetch_text = open(PATH, encoding="utf-8").read()
     S = json.loads(subprocess.run(["node", "-e", 'eval(require("fs").readFileSync(process.argv[1],"utf8")+";console.log(JSON.stringify(SCHEDULE))")', PATH], capture_output=True, text=True, check=True).stdout)
-    log = []; seen = set()
+    log = []; seen = set(); found = []
     for r in rows:  # シートは新しい投稿が上 → 同じ日・会場は最初(最新)を採用
         n = row_to_entry(r)
         if not n or not n["name"]: continue
@@ -84,7 +86,9 @@ def main():
         if len(cands) > 1: log.append(f"? {n['date']} {n['name'][:20]}: 同じ日・会場に複数あるので手動確認"); continue
         if not cands:
             if n.get("ticket"): n["ticket"] = expand(n["ticket"])
-            S.append(n); log.append(f"＋ 追加 {n['date']} {n['name']}"); continue
+            S.append(n); log.append(f"＋ 追加 {n['date']} {n['name']}")
+            if n["kind"] != "live": found.append(f"- {n['date']} 【{ {'cheki':'チェキ会','offkai':'オフ会'}[n['kind']] }】{n['name']}（{n['venue']}）")
+            continue
         e = cands[0]; ch = []
         if e["name"].startswith("ライブ（詳細") and n["name"]: e["name"] = n["name"]; ch.append("name")
         for k in ("open", "start", "live", "meet", "perk", "price", "post"):
@@ -106,6 +110,8 @@ def main():
     head = src[:src.index("const SCHEDULE = [")]
     out = head + "const SCHEDULE = [\n" + "\n".join(lines) + "\n];\n"
     print("\n".join(log) or "変更なし")
+    if found and os.environ.get("REPORT_FILE") and not dry:
+        open(os.environ["REPORT_FILE"], "w", encoding="utf-8").write("\n".join(found))
     if out != src and not dry:
         open(PATH, "w", encoding="utf-8").write(out); print("data/schedule.js を更新しました")
 

@@ -483,3 +483,8 @@ dialog#daysheet.closing .ds-sheet{animation:pdown .22s ease-in forwards}
 .bd-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mc);border:1px solid rgba(0,0,0,.12);margin-right:5px;vertical-align:-1px}
 @keyframes bd-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){.bd-cake{animation:none}}
+
+.cal-marks i.k-offkai,.cal-legend i.k-offkai{background:#f2b34c}
+.cal-day.sel .cal-marks i.k-offkai{background:#fff}
+.kind-badge.offkai{background:#f0a63a}
+.ev.k-offkai{border-color:#f6dfb8}

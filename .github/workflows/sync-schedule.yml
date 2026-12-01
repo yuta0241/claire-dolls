@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   sync:
@@ -17,6 +18,8 @@ jobs:
         with:
           node-version: 22
       - name: スプレッドシートから取り込む
+        env:
+          REPORT_FILE: ${{ runner.temp }}/report.md
         run: python3 scripts/sync_schedule.py
       - name: 変更があれば保存
         run: |
@@ -29,4 +32,12 @@ jobs:
             git push
           else
             echo "変更なし"
+          fi
+      - name: チェキ会・オフ会が見つかったら知らせる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s "$RUNNER_TEMP/report.md" ]; then
+            gh issue create --title "新しいチェキ会・オフ会をサイトに追加しました" \
+              --body "$(printf 'スプレッドシートから次の予定を取り込みました。\n\n%s\n' "$(cat $RUNNER_TEMP/report.md)")"
           fi
