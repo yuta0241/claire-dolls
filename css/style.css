@@ -110,7 +110,7 @@ h2.title::after{content:"✦";color:var(--star);font-size:18px}
 @media(max-width:520px){.list li{flex-wrap:wrap;gap:4px 12px}.list time{min-width:0}.list .body{flex-basis:100%}}
 
 /* members */
-.members{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px}
+.members{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:14px}
 .member{background:var(--white);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-align:center;transition:.18s;box-shadow:0 6px 16px rgba(108,112,168,.08)}
 .member:hover{transform:translateY(-5px) rotate(-.6deg);box-shadow:0 12px 24px rgba(108,112,168,.18)}
 .member .photo{

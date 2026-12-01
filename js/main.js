@@ -50,7 +50,7 @@ function memberChips(list){
   return `<div class="mem-row"><span class="mem-label">出演</span>${list.map(n => {
     const m = memberOf(n), short = (n.split(/\s+/)[1] || n);
     return `<span class="mem-chip" style="--mc:${m ? m.color : "#a4a8d6"}"><i></i>${esc(short)}</span>`;
-  }).join("")}${list.length < 5 ? `<span class="mem-only">のみ</span>` : ""}</div>`;
+  }).join("")}${list.length < MEMBERS.length ? `<span class="mem-only">のみ</span>` : ""}</div>`;
 }
 const X_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>';
 const postUrl = v => { v = (v||"").trim(); if (!v) return ""; if (/^https?:\/\//.test(v)) return v; return /^\d+$/.test(v) ? `https://x.com/ClaireDolls2024/status/${v}` : ""; };
@@ -83,7 +83,7 @@ function evCard(e, id, isNext){
     <dl>
       ${row("開場・開演", (e.open || e.start) ? `開場 ${esc(e.open||"-")} ／ 開演 ${esc(e.start||"-")}` : "")}
       ${row(kind === "live" ? "チケット代" : "参加費", priceChips(e.price))}
-      ${row("出演", e.members && e.members.length ? esc(e.members.map(n => n.replace(/\s/g,"")).join("、")) + (e.members.length < 5 ? "（指定メンバーのみ）" : "") : "")}
+      ${row("出演", e.members && e.members.length ? esc(e.members.map(n => n.replace(/\s/g,"")).join("、")) + (e.members.length < MEMBERS.length ? "（指定メンバーのみ）" : "") : "")}
       ${row("特典", esc(e.perk))}
       ${row("会場", e.venue ? `${esc(e.venue)}${e.address ? `<br><small>${esc(e.address)}</small>` : ""}` : "")}
       ${row("メモ", esc(e.note))}

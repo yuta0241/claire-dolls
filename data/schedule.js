@@ -110,6 +110,7 @@ const SCHEDULE = [
   {date:"2026-12-30", kind:"live", name:"アイドル道場 -アイドル紅一点歌合戦-", venue:"五反田G7/G6", open:"17:40", start:"18:10", price:"前方5000円/一般3000円/当日+1000円", ticket:"https://buzz-ticket.com/e/e8z0oikhgz", post:"2126940233342304490"},
   {date:"2026-12-30", kind:"live", name:"ライブ（詳細は後日）"},
   {date:"2026-12-31", kind:"live", name:"ライブ（詳細は後日）"},
+  {date:"2027-01-02", kind:"birthday", name:"らむ お誕生日", members:["ゆめの らむ"], note:"Happy Birthday!"},
   {date:"2027-01-09", kind:"live", name:"KAWAII PARTY", venue:"渋谷サーキット", open:"9:45", start:"10:00", price:"前方6000円/通常3000円/当日+1000円", ticket:"https://ticketdive.com/event/KP__0109", post:"2125197755681562842"},
   {date:"2027-01-09", kind:"live", name:"MARQUEE祭mini Vol.367", venue:"Spotify O-nest", open:"16:30", start:"17:00", live:"17:00-17:20", meet:"17:30-18:30", price:"前売￥3,000／当日￥3,500", ticket:"https://eplus.jp/sf/detail/2029630001-P0030591P021001?P1=0175", major:true},
   {date:"2027-01-17", kind:"live", name:"横Fes-ヨコフェス-", venue:"Zirco TOKYO", open:"9:50", start:"10:05", live:"18:00-18:20", meet:"18:35-19:35", price:"前方4500円/一般2500円/当日+1000円", ticket:"https://ticketdive.com/event/yokofes_0117", post:"2127344033299341775"},

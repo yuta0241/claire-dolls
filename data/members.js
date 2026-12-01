@@ -19,4 +19,7 @@ const MEMBERS = [
   {name:"心守 ちる",   read:"みまも ちる",    colorName:"オレンジ", color:"#ffa94d", photo:"images/chiru.webp",
      birthday:"5月5日",skill:"ピアノ",comment:"ちっちゃなみんなのヒーローめざして日々成長中！ここからはじまるちるの人生みまもってくださいっ！",x:"chiru_cledol",instagram:"chiru_cledol",
      hide:["blood","hobby"]},
+  {name:"ゆめの らむ", read:"ゆめの らむ", colorName:"ピンク", color:"#f58fb5", photo:"images/ramu.webp",
+     birthday:"1月2日",x:"ramu12niku",instagram:"ramu_cledol",
+     hide:["blood","hobby","skill"]},
 ].map(m => ({...EMPTY, ...m}));
