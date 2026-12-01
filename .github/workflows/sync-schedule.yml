@@ -2,7 +2,7 @@ name: スケジュール自動更新
 
 on:
   schedule:
-    - cron: "0 3 * * *"   # 毎日 12:00(日本時間)
+    - cron: "30 0 * * *"  # 毎日 9:30(日本時間)
   workflow_dispatch:       # 手動でも実行できる
 
 permissions:
