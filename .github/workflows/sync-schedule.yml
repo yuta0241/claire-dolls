@@ -1,0 +1,32 @@
+name: スケジュール自動更新
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # 毎日 12:00(日本時間)
+  workflow_dispatch:       # 手動でも実行できる
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: スプレッドシートから取り込む
+        run: python3 scripts/sync_schedule.py
+      - name: 変更があれば保存
+        run: |
+          if [ -n "$(git status --porcelain data/schedule.js)" ]; then
+            node -e 'eval(require("fs").readFileSync("data/schedule.js","utf8")+";if(!Array.isArray(SCHEDULE))process.exit(1)")'
+            git config user.name "schedule-bot"
+            git config user.email "schedule-bot@users.noreply.github.com"
+            git add data/schedule.js
+            git commit -m "スケジュール自動更新（スプレッドシートより）"
+            git push
+          else
+            echo "変更なし"
+          fi
