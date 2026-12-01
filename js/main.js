@@ -221,6 +221,27 @@ document.getElementById("member-list").innerHTML = MEMBERS.map((m,i) => `
     </span>
   </button>`).join("");
 
+/* ---------- 色のドットでメンバーを選ぶ（スマホ） ---------- */
+(function(){
+  const box = document.getElementById("mem-dots"), list = document.getElementById("member-list");
+  box.innerHTML = MEMBERS.map((m,i) => `<button type="button" class="mem-dot" data-i="${i}" style="--mc:${m.color}" aria-label="${esc(m.name)}（${esc(m.colorName)}）を見る"></button>`).join("");
+  const cards = () => [...list.querySelectorAll(".member")];
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function mark(){
+    const c = cards(), mid = list.scrollLeft + list.clientWidth / 2;
+    let best = 0, bd = 1e9;
+    c.forEach((el,i) => { const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    box.querySelectorAll(".mem-dot").forEach((b,i) => b.setAttribute("aria-current", i === best ? "true" : "false"));
+  }
+  box.addEventListener("click", ev => {
+    const b = ev.target.closest(".mem-dot"); if (!b) return;
+    const el = cards()[+b.dataset.i];
+    list.scrollTo({left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth"});
+  });
+  let t; list.addEventListener("scroll", () => { cancelAnimationFrame(t); t = requestAnimationFrame(mark); }, {passive:true});
+  addEventListener("resize", mark); mark();
+})();
+
 /* ---------- プロフィール表示 ---------- */
 const root = document.documentElement;
 const dlg = document.getElementById("profile");

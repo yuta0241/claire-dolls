@@ -488,3 +488,13 @@ dialog#daysheet.closing .ds-sheet{animation:pdown .22s ease-in forwards}
 .cal-day.sel .cal-marks i.k-offkai{background:#fff}
 .kind-badge.offkai{background:#f0a63a}
 .ev.k-offkai{border-color:#f6dfb8}
+
+/* 色のドットでメンバーを選ぶ（スマホのみ） */
+.mem-dots{display:none}
+@media(max-width:700px){
+  .mem-dots{display:flex;justify-content:center;gap:6px;margin:-2px 0 6px}
+  .mem-dot{appearance:none;border:0;background:none;padding:10px 7px;cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+  .mem-dot::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:var(--mc);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--line);transition:transform .18s,box-shadow .18s}
+  .mem-dot[aria-current="true"]::before{transform:scale(1.28);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--peri-deep)}
+  .mem-dot:focus-visible{outline:3px solid var(--peri-deep);outline-offset:-2px;border-radius:12px}
+}
