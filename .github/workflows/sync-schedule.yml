@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: pip install pillow
       - name: スプレッドシートから取り込む
         env:
           REPORT_FILE: ${{ runner.temp }}/report.md

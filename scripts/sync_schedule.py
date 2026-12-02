@@ -44,9 +44,15 @@ def save_img(url, pid, k):
         data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
         if len(data) < 500 or len(data) > 6_000_000: return url
         os.makedirs(IMG_DIR, exist_ok=True)
-        ext = ".png" if data[:4] == b"\x89PNG" else ".jpg"
-        name = f"{pid or 'img'}-{k+1}{ext}"
-        open(os.path.join(IMG_DIR, name), "wb").write(data)
+        try:  # 幅900pxに縮めてWebPにする（容量を1/5〜1/8に）
+            from PIL import Image
+            im = Image.open(io.BytesIO(data)).convert("RGB")
+            if im.width > 900: im = im.resize((900, round(im.height * 900 / im.width)), Image.LANCZOS)
+            name = f"{pid or 'img'}-{k+1}.webp"
+            im.save(os.path.join(IMG_DIR, name), "WEBP", quality=80, method=6)
+        except ImportError:
+            name = f"{pid or 'img'}-{k+1}" + (".png" if data[:4] == b"\x89PNG" else ".jpg")
+            open(os.path.join(IMG_DIR, name), "wb").write(data)
         return f"images/posts/{name}"
     except Exception as e:
         print(f"  画像を保存できませんでした: {url} ({e})"); return url
