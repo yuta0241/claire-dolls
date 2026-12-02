@@ -491,3 +491,18 @@ dialog#daysheet.closing .ds-sheet{animation:pdown .22s ease-in forwards}
 .ev-imgs{display:flex;gap:8px;margin:10px 0 2px;overflow-x:auto}
 .ev-imgs a{flex:0 0 auto;display:block;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#fff}
 .ev-imgs img{display:block;height:150px;width:auto;max-width:100%;object-fit:cover}
+
+/* 日付シート：上の空白にカレンダー（別の日をタップするとその日に切り替わる） */
+@media(max-width:700px){
+  dialog#daysheet[open]{display:flex;flex-direction:column;justify-content:space-between;height:100dvh;max-height:100dvh;margin:0}
+  .ds-cal{flex:none;margin:calc(8px + env(safe-area-inset-top)) 10px 10px;padding:6px 6px 4px;border-radius:20px;box-shadow:0 8px 24px rgba(72,74,114,.22);animation:pfade .25s ease-out}
+  .ds-cal .cal-grid{gap:2px 2px}
+  .ds-cal .cal-wd{font-size:11px;margin-bottom:2px}
+  .ds-cal .cal-day{min-height:42px;padding:4px 0 2px;gap:1px;border-radius:12px;font-size:14px}
+  .ds-cal .cal-marks{height:10px}
+  .ds-cal .dc-head{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:700;color:var(--ink);padding:2px 0 4px}
+  .ds-cal .dc-head button{appearance:none;border:0;background:var(--lav,#eef0fb);color:var(--peri-deep);width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
+  .ds-cal .dc-head button:disabled{opacity:.3;cursor:default}
+  .ds-sheet{flex:0 1 auto;min-height:0;max-height:none}
+  .ds-body{flex:1 1 auto;min-height:0}
+}

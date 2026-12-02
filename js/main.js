@@ -40,7 +40,7 @@ function gcalUrl(e){
 function mapUrl(e){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([e.venue, e.address].filter(Boolean).join(" ")); }
 
 const isMobile = () => window.matchMedia("(max-width:700px)").matches;
-let dayHtmlCache = "";
+let dayCalCache = "", dayHtmlCache = "";
 const schState = {month:null, showPast:false, majorOnly:false, open:new Set(), view:"cal", sel:null};
 
 const KIND = {live:"", cheki:"チェキ会", offkai:"オフ会", event:"イベント"};
@@ -139,6 +139,8 @@ function renderCal(all, inMonth, months, mLabel, nextEv, today){
       : `<span class="${cls}"><span class="n">${d}</span>${marks}</span>`;
   }
   const head = ["日","月","火","水","木","金","土"].map((w,i) => `<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("");
+  const mi = months.indexOf(schState.month);
+  dayCalCache = `<div class="dc-head"><button type="button" data-mnav="-1" aria-label="前の月" ${mi <= 0 ? "disabled" : ""}>‹</button><span>${y}年${m}月</span><button type="button" data-mnav="1" aria-label="次の月" ${mi >= months.length - 1 ? "disabled" : ""}>›</button></div><div class="cal-wd">${head}</div><div class="cal-grid">${cells}</div>`;
   const cal = `<div class="cal"><div class="cal-wd">${head}</div><div class="cal-grid">${cells}</div>
     <p class="cal-legend"><span><i></i>ライブ</span><span><i class="k-cheki"></i>チェキ会</span><span><i class="k-offkai"></i>オフ会</span><span><i class="k-event"></i>イベント</span><span><b>★</b>重要LIVE</span><span>🎂誕生日</span></p></div>`;
   let detail;
@@ -200,6 +202,10 @@ const schClick = ev => {
   const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.view) { schState.view = t.dataset.view; renderSchedule(); }
   else if (t.dataset.day) { schState.sel = t.dataset.day; renderSchedule(); if (isMobile()) openDay(); }
+  else if (t.dataset.mnav) {
+    const ms = [...new Set(SCHEDULE.map(e => e.date.slice(0,7)))].sort(), i = ms.indexOf(schState.month) + (+t.dataset.mnav);
+    if (ms[i]) { schState.month = ms[i]; schState.showPast = false; schState.sel = null; renderSchedule(); if (dsheet.open) openDay(); }
+  }
   else if (t.dataset.m) { schState.month = t.dataset.m; schState.showPast = false; schState.sel = null; renderSchedule(); }
   else if (t.dataset.major) { schState.majorOnly = !schState.majorOnly; renderSchedule(); }
   else if (t.dataset.past) { schState.showPast = !schState.showPast; renderSchedule(); }
@@ -351,7 +357,8 @@ document.getElementById("video-list").innerHTML = VIDEOS.length
 /* ---------- スマホ：日付タップで予定シートを開く ---------- */
 const dsheet = document.getElementById("daysheet"), dbox = document.getElementById("ds-body");
 function openDay(){
-  dbox.innerHTML = dayHtmlCache;
+  document.getElementById("ds-cal").innerHTML = dayCalCache;
+  dbox.innerHTML = dayHtmlCache || `<p class="sch-empty">この月の予定はまだありません</p>`;
   dbox.scrollTop = 0;
   root.classList.add("lock");
   if (!dsheet.open) dsheet.showModal();
