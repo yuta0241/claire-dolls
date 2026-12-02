@@ -66,6 +66,7 @@ function bdayCard(e, id, isNext){
     <p class="bd-msg">${m ? `<span class="bd-dot"></span>${esc(m.colorName)}担当　` : ""}${days > 0 ? `あと${days}日 🎉` : days === 0 ? "今日はお誕生日！🎉" : "おめでとう！🎉"}</p>
   </article>`;
 }
+const safeUrl2 = u => /^(https:\/\/|images\/posts\/)/.test(u || "");
 function evCard(e, id, isNext){
   const kind = e.kind || "live";
   if (kind === "birthday") return bdayCard(e, id, false);
@@ -102,6 +103,7 @@ function evCard(e, id, isNext){
     ${memberChips(e.members)}
     ${slots ? `<div class="slots">${slots}</div>` : ""}
     ${e.note ? `<p class="ev-note">${esc(e.note)}</p>` : ""}
+    ${(e.imgs || []).filter(safeUrl2).length ? `<div class="ev-imgs">${e.imgs.filter(safeUrl2).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="告知画像を大きく見る"><img src="${esc(u)}" alt="告知画像" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>`).join("")}</div>` : ""}
     <div class="ev-actions">
       ${ticket}
       ${postLink(e)}

@@ -498,3 +498,8 @@ dialog#daysheet.closing .ds-sheet{animation:pdown .22s ease-in forwards}
   .mem-dot[aria-current="true"]::before{transform:scale(1.28);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--peri-deep)}
   .mem-dot:focus-visible{outline:3px solid var(--peri-deep);outline-offset:-2px;border-radius:12px}
 }
+
+/* 告知画像（スプレッドシートの画像URLから） */
+.ev-imgs{display:flex;gap:8px;margin:10px 0 2px;overflow-x:auto}
+.ev-imgs a{flex:0 0 auto;display:block;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#fff}
+.ev-imgs img{display:block;height:150px;width:auto;max-width:100%;object-fit:cover}

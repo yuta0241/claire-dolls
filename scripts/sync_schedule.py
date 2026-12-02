@@ -29,6 +29,27 @@ def expand(url):
         print(f"  短縮URLを展開できませんでした: {url} ({e})")
     return url
 
+IMG_DIR = os.path.join(ROOT, "images", "posts")
+def img_urls(cell):
+    out = []
+    for u in re.split(r"[\s,、]+", (cell or "").strip()):
+        if re.match(r"https?://", u):
+            if "pbs.twimg.com" in u: u = re.sub(r"name=\w+", "name=large", u) if "name=" in u else u + "?name=large"
+            out.append(u)
+    return out
+def save_img(url, pid, k):
+    """画像をサイト内（images/posts/）に保存して相対パスを返す。失敗したら元のURLのまま。"""
+    if not url.startswith("http"): return url
+    try:
+        data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
+        if len(data) < 500 or len(data) > 6_000_000: return url
+        os.makedirs(IMG_DIR, exist_ok=True)
+        ext = ".png" if data[:4] == b"\x89PNG" else ".jpg"
+        name = f"{pid or 'img'}-{k+1}{ext}"
+        open(os.path.join(IMG_DIR, name), "wb").write(data)
+        return f"images/posts/{name}"
+    except Exception as e:
+        print(f"  画像を保存できませんでした: {url} ({e})"); return url
 def tm(x):
     m = re.match(r"(\d{1,2}):(\d{2})", x); return f"{int(m[1])}:{m[2]}"
 def rng(s):
@@ -53,8 +74,16 @@ def row_to_entry(r):
     body = g("本文そのまま") + " " + g("イベント名") + " " + g("種類")
     kind = "offkai" if "オフ会" in body else "cheki" if "チェキ会" in body else "live"
     e = {"date": date, "kind": kind, "name": g("イベント名"), "venue": g("会場"), "address": ""}
+    m = re.match(r"^(.*?)[（(]([^）)]*[都道府県市区][^）)]*)[）)]$", e["venue"])
+    if m: e["venue"], e["address"] = m[1].strip(), m[2].strip()
     m = re.search(r"開場\s*(\d{1,2}:\d{2}).*?開演\s*(\d{1,2}:\d{2})", g("開場/開演"))
     if m: e["open"], e["start"] = tm(m[1]), tm(m[2])
+    parts = []
+    for pm in re.finditer(r"(\d部)\s*[（(]([^）)]*)[）)]\s*(\d{1,2}:\d{2})\s*[~〜～\-]\s*(\d{1,2}:\d{2})", g("開場/開演")):
+        parts.append({"label": f"{pm[1]} {pm[2]}".strip(), "time": f"{tm(pm[3])}-{tm(pm[4])}"})
+    if parts: e["parts"] = parts
+    imgs = img_urls(g("画像URL"))
+    if imgs: e["_imgs"] = imgs
     e["live"], e["meet"] = rng(g("出演時間")), rng(g("特典会時間"))
     if g("特典内容") and "後日" not in g("特典内容"): e["perk"] = g("特典内容")
     if g("料金"): e["price"] = re.sub(r"\s+", "", g("料金")).replace("＋", "+").replace("(D別)", "（D別）")
@@ -64,7 +93,7 @@ def row_to_entry(r):
     if re.match(r"^\d+$", pid): e["post"] = pid
     return e
 
-ORDER = ["date","kind","name","venue","address","open","start","live","meet","parts","members","price","perk","ticket","major","post","bday","note"]
+ORDER = ["date","kind","name","venue","address","open","start","live","meet","parts","members","price","perk","ticket","major","post","imgs","bday","note"]
 def js(v): return json.dumps(v, ensure_ascii=False, separators=(",", ":")).replace('{"label"', '{label').replace(',"time"', ',time').replace(',"note"', ',note')
 
 def main():
@@ -79,17 +108,27 @@ def main():
         key = (n["date"], vnorm(n["venue"]))
         if key in seen: continue
         seen.add(key)
-        cands = [e for e in S if e["date"] == n["date"] and same_venue(e.get("venue", ""), n["venue"])]
+        cands = [e for e in S if n.get("post") and e.get("post") == n["post"]] or \
+                [e for e in S if e["date"] == n["date"] and same_venue(e.get("venue", ""), n["venue"])]
         if len(cands) > 1:
             c2 = [e for e in cands if n.get("start") and e.get("start") == n["start"]]
             cands = c2 if len(c2) == 1 else cands
         if len(cands) > 1: log.append(f"? {n['date']} {n['name'][:20]}: 同じ日・会場に複数あるので手動確認"); continue
         if not cands:
             if n.get("ticket"): n["ticket"] = expand(n["ticket"])
+            n["imgs"] = [save_img(u, n.get("post"), k) for k, u in enumerate(n.pop("_imgs", []))] or None
+            if not n["imgs"]: n.pop("imgs")
             S.append(n); log.append(f"＋ 追加 {n['date']} {n['name']}")
             if n["kind"] != "live": found.append(f"- {n['date']} 【{ {'cheki':'チェキ会','offkai':'オフ会'}[n['kind']] }】{n['name']}（{n['venue']}）")
             continue
         e = cands[0]; ch = []
+        if "画像参照" in e.get("venue", "") and n["venue"] and "画像参照" not in n["venue"]:
+            e["venue"] = n["venue"]; ch.append("venue")
+            if n.get("address"): e["address"] = n["address"]
+        if n.get("parts") and not e.get("parts"): e["parts"] = n["parts"]; ch.append("parts")
+        if n.get("address") and not e.get("address"): e["address"] = n["address"]; ch.append("address")
+        if n.get("_imgs") and not e.get("imgs"):
+            e["imgs"] = [save_img(u, n.get("post"), k) for k, u in enumerate(n["_imgs"])]; ch.append("imgs")
         if e["name"].startswith("ライブ（詳細") and n["name"]: e["name"] = n["name"]; ch.append("name")
         for k in ("open", "start", "live", "meet", "perk", "price", "post"):
             if n.get(k) and not e.get(k): e[k] = n[k]; ch.append(k)
@@ -105,6 +144,9 @@ def main():
         if "t.co/" in (e.get("ticket") or ""):
             t = expand(e["ticket"])
             if t != e["ticket"]: e["ticket"] = t; log.append(f"✎ URL展開 {e['date']} {e['name'][:18]}")
+    for e in S:
+        if any(u.startswith("http") for u in e.get("imgs", [])):
+            e["imgs"] = [save_img(u, e.get("post"), k) for k, u in enumerate(e["imgs"])]
     S.sort(key=lambda e: e["date"])
     lines = ["  {" + ", ".join(f"{k}:{js(e[k])}" for k in ORDER if k in e and e[k] not in (None, "", False)) + "}," for e in S]
     head = src[:src.index("const SCHEDULE = [")]
