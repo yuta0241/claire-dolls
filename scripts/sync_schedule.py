@@ -47,9 +47,9 @@ def save_img(url, pid, k):
         try:  # 幅900pxに縮めてWebPにする（容量を1/5〜1/8に）
             from PIL import Image
             im = Image.open(io.BytesIO(data)).convert("RGB")
-            if im.width > 900: im = im.resize((900, round(im.height * 900 / im.width)), Image.LANCZOS)
+            if im.width > 800: im = im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS)
             name = f"{pid or 'img'}-{k+1}.webp"
-            im.save(os.path.join(IMG_DIR, name), "WEBP", quality=80, method=6)
+            im.save(os.path.join(IMG_DIR, name), "WEBP", quality=62, method=6)
         except ImportError:
             name = f"{pid or 'img'}-{k+1}" + (".png" if data[:4] == b"\x89PNG" else ".jpg")
             open(os.path.join(IMG_DIR, name), "wb").write(data)
@@ -136,13 +136,15 @@ def main():
         if n.get("_imgs") and not e.get("imgs"):
             e["imgs"] = [save_img(u, n.get("post"), k) for k, u in enumerate(n["_imgs"])]; ch.append("imgs")
         if e["name"].startswith("ライブ（詳細") and n["name"]: e["name"] = n["name"]; ch.append("name")
-        for k in ("open", "start", "live", "meet", "perk", "price", "post"):
+        for k in ("open", "start", "live", "meet", "price"):  # 時間と料金はシートを優先して上書き
+            if n.get(k) and n[k] != e.get(k): e[k] = n[k]; ch.append(k + "(シート優先)" if e.get(k) else k)
+        for k in ("perk", "post"):
             if n.get(k) and not e.get(k): e[k] = n[k]; ch.append(k)
         if n.get("major") and not e.get("major"): e["major"] = True; ch.append("major")
         if n.get("ticket") and (not e.get("ticket") or "t.co/" in e.get("ticket", "")):
             t = expand(n["ticket"])
             if t != e.get("ticket"): e["ticket"] = t; ch.append("ticket")
-        diff = [k for k in ("open","start","live","meet","price") if n.get(k) and e.get(k) and n[k] != e[k]]
+        diff = []
         if ch: log.append(f"✎ 更新 {e['date']} {e['name'][:18]}: {','.join(ch)}")
         if diff: log.append(f"△ 食い違い（上書きしません） {e['date']} {e['name'][:18]}: {','.join(f'{k} サイト={e[k]} シート={n[k]}' for k in diff)}")
     # 既存の t.co をまとめて正式URLに
