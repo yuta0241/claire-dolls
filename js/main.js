@@ -388,3 +388,38 @@ window.matchMedia("(max-width:700px)").addEventListener("change", () => { if (ds
   };
   grab.addEventListener("pointerup", end); grab.addEventListener("pointercancel", end);
 })();
+
+
+/* ---------- 告知画像ビューア（閉じるボタン・スワイプで次の画像・背景は透過） ---------- */
+(() => {
+  const lb = document.getElementById("lightbox"), track = document.getElementById("lb-track");
+  const prev = document.getElementById("lb-prev"), next = document.getElementById("lb-next"), count = document.getElementById("lb-count");
+  const slides = () => [...track.children];
+  const idx = () => Math.round(track.scrollLeft / track.clientWidth);
+  function mark(){
+    const n = slides().length, i = idx();
+    count.textContent = `${i + 1} / ${n}`;
+    prev.disabled = i <= 0; next.disabled = i >= n - 1;
+  }
+  function open(urls, i){
+    track.innerHTML = urls.map(u => `<div class="lb-slide"><img src="${esc(u)}" alt="告知画像" decoding="async" referrerpolicy="no-referrer"></div>`).join("");
+    const multi = urls.length > 1;
+    prev.hidden = next.hidden = count.hidden = !multi;
+    lb.showModal();
+    track.scrollLeft = track.clientWidth * i; mark();
+  }
+  const close = () => { if (lb.open) lb.close(); };
+  document.addEventListener("click", e => {
+    const a = e.target.closest(".ev-imgs a"); if (!a) return;
+    e.preventDefault();
+    const links = [...a.parentElement.querySelectorAll("a")];
+    open(links.map(l => l.getAttribute("href")), links.indexOf(a));
+  });
+  document.getElementById("lb-close").addEventListener("click", close);
+  lb.addEventListener("click", e => { if (e.target === lb || e.target.classList.contains("lb-slide")) close(); });
+  const go = d => track.scrollTo({left: track.clientWidth * (idx() + d), behavior: "smooth"});
+  prev.addEventListener("click", () => go(-1)); next.addEventListener("click", () => go(1));
+  track.addEventListener("scroll", () => requestAnimationFrame(mark), {passive:true});
+  lb.addEventListener("keydown", e => { if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); });
+  lb.addEventListener("close", () => { track.innerHTML = ""; });
+})();

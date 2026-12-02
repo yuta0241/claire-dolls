@@ -120,6 +120,14 @@
 </main>
 
 <!-- メンバープロフィール（スマホ＝ボトムシート／PC＝中央モーダル） -->
+<dialog id="lightbox" aria-label="告知画像">
+  <div class="lb-track" id="lb-track"></div>
+  <button type="button" class="lb-close" id="lb-close" aria-label="閉じる">×</button>
+  <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="前の画像" hidden>‹</button>
+  <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="次の画像" hidden>›</button>
+  <div class="lb-count" id="lb-count" hidden></div>
+</dialog>
+
 <dialog id="daysheet" aria-label="この日の予定">
   <div class="ds-cal cal" id="ds-cal" aria-label="日付を選ぶ"></div>
   <div class="ds-sheet" id="ds-sheet">
