@@ -78,7 +78,7 @@ const SCHEDULE = [
   {date:"2026-11-29", kind:"birthday", name:"あも お誕生日", members:["あも"], note:"Happy Birthday!"},
   {date:"2026-12-01", kind:"live", name:"IDOL CONTENT EXPO～冬到来！秋葉原サーキット夢千祭SP!!!～", venue:"TwinBox AKIHABARA", open:"16:00", start:"16:50", live:"19:05-19:25", meet:"20:25-21:25", price:"前方3000円/一般1000円/当日+500円", perk:"12月推しメンチャレンジorクレドルくじスペシャル+3pt", ticket:"https://tiget.net/events/542575", post:"2127560638579015940"},
   {date:"2026-12-02", kind:"live", name:"ライブ（詳細は後日）", venue:"カメイドクロック1F カメクロコート"},
-  {date:"2026-12-02", kind:"cheki", name:"Claire♡Dolls チェキ会", venue:"下記画像参照", price:"各部入場料500円", post:"2127904901493887416"},
+  {date:"2026-12-02", kind:"cheki", name:"Claire♡Dolls チェキ会", venue:"サンフロリア渋谷", address:"東京都渋谷区円山町25-1 島田ビル202", parts:[{label:"1部 パジャマチェキ会",time:"18:00-19:00"},{label:"2部 早めのクリスマスコスプレチェキ会",time:"19:30-20:30"}], price:"各部入場料500円", perk:"スタジオセットで撮影可能／当日現金払い", post:"2127904901493887416", imgs:["images/posts/2127904901493887416-1.jpg"]},
   {date:"2026-12-05", kind:"live", name:"PLUMLIVE #133", venue:"Zirco TOKYO", open:"9:00", start:"9:20", live:"13:25-13:45", meet:"13:50-14:50", price:"前方4000円/一般2500円/当日+1000円", perk:"メッセージ入り冬服ブロマイド+3pt", ticket:"https://buzz-ticket.com/e/gpckikrtvg", post:"2125584553758904781"},
   {date:"2026-12-05", kind:"live", name:"SPARK 2026 -秋葉原冬祭-", venue:"秋葉原パームス", live:"18:25-18:40", price:"VIP15000円/一般4000円", ticket:"https://ticketdive.com/event/SPARK2026_winter", post:"2126300445505450296"},
   {date:"2026-12-06", kind:"live", name:"YUMENOHANASHI LIVE1206 ～Claire♡Dolls あも生誕スペシャル～", venue:"TwinBox AKIHABARA", open:"11:00", start:"11:15", price:"最前5000円/前方2500円/一般1500円/女性無料/当日+500円", perk:"写メ+1pt", ticket:"https://tiget.net/events/541468", post:"2125907423361994944", bday:"あも"},
