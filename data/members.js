@@ -2,7 +2,8 @@
 const EMPTY = {birthday:"", blood:"", hobby:"", skill:"", comment:"", x:"", instagram:"", hide:[]}; /* 未入力は「準備中」と表示 */
 /* MEMBERS：photo=画像URL、birthday=誕生日、blood=血液型、hobby=趣味、skill=特技、comment=ひとこと、
    hide=表示しない項目（"blood" "hobby" "skill" から選ぶ。入れた項目はプロフィールに出ない）、
-   x / instagram=アカウントID（@は付けても付けなくてもOK。URLを入れてもOK）。空欄なら「準備中」 */
+   x / instagram=アカウントID（@は付けても付けなくてもOK。URLを入れてもOK）。空欄なら「準備中」、
+   join=加入日（YYYY-MM-DD）。加入から約3か月間、カードと色ドットに NEW バッジが出る */
 const MEMBERS = [
   {name:"嶋田 はるみ", read:"しまだ はるみ", colorName:"水色",     color:"#7cc8ee", photo:"images/harumi.webp",
      birthday:"1月21日",hobby:"自炊、飲酒",comment:"はるみといっしょにもっさりタイム！",x:"harumi_cledol",instagram:"shimada__harumi",
@@ -20,6 +21,6 @@ const MEMBERS = [
      birthday:"5月5日",skill:"ピアノ",comment:"ちっちゃなみんなのヒーローめざして日々成長中！ここからはじまるちるの人生みまもってくださいっ！",x:"chiru_cledol",instagram:"chiru_cledol",
      hide:["blood","hobby"]},
   {name:"ゆめの らむ", read:"ゆめの らむ", colorName:"ピンク", color:"#f58fb5", photo:"images/ramu.webp",
-     birthday:"1月2日",x:"ramu12niku",instagram:"ramu_cledol",
+     birthday:"1月2日",x:"ramu12niku",instagram:"ramu_cledol",join:"2027-01-02",
      hide:["blood","hobby","skill"]},
 ].map(m => ({...EMPTY, ...m}));

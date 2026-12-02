@@ -218,9 +218,16 @@ const schClick = ev => {
 document.getElementById("schedule").addEventListener("click", schClick);
 renderSchedule();
 
+/* 加入から約3か月は NEW 表示（join があるメンバーだけ） */
+const isNewMember = m => {
+  if (!m.join) return false;
+  const j = new Date(m.join + "T00:00:00+09:00");
+  return Date.now() < j.getTime() + 90 * 24 * 3600 * 1000;
+};
+
 document.getElementById("member-list").innerHTML = MEMBERS.map((m,i) => `
   <button type="button" class="member" data-i="${i}" style="--mc:${m.color}" aria-haspopup="dialog" aria-label="${esc(m.name)}のプロフィールを見る">
-    <span class="photo">${m.photo?`<img src="${m.photo}" alt="" loading="lazy" width="720" height="960">`:`<svg class="ico" aria-hidden="true"><use href="#bow"/></svg>`}</span>
+    <span class="photo">${m.photo?`<img src="${m.photo}" alt="" loading="lazy" width="720" height="960">`:`<svg class="ico" aria-hidden="true"><use href="#bow"/></svg>`}${isNewMember(m)?`<span class="new-badge">NEW</span>`:""}</span>
     <span class="info">
       <span class="name">${esc(m.name)}</span>
       <span class="read">${esc(m.read)}</span>
@@ -232,7 +239,7 @@ document.getElementById("member-list").innerHTML = MEMBERS.map((m,i) => `
 /* ---------- 色のドットでメンバーを選ぶ（スマホ） ---------- */
 (function(){
   const box = document.getElementById("mem-dots"), list = document.getElementById("member-list");
-  box.innerHTML = MEMBERS.map((m,i) => `<button type="button" class="mem-dot" data-i="${i}" style="--mc:${m.color}" aria-label="${esc(m.name)}（${esc(m.colorName)}）を見る"></button>`).join("");
+  box.innerHTML = MEMBERS.map((m,i) => `<button type="button" class="mem-dot${isNewMember(m) ? " has-new" : ""}" data-i="${i}" style="--mc:${m.color}" aria-label="${esc(m.name)}（${esc(m.colorName)}）${isNewMember(m) ? "・新メンバー" : ""}を見る"></button>`).join("");
   const cards = () => [...list.querySelectorAll(".member")];
   const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
   function mark(){
