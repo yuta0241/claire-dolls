@@ -30,6 +30,9 @@ def expand(url):
     return url
 
 IMG_DIR = os.path.join(ROOT, "images", "posts")
+# 公式がよく添付する「特典会レギュレーション」の定常画像はサイトに載せない（2026-12-04 ユーザー指定）。
+# 参照画像の平均ハッシュ（16x16）。再アップロードやWebP化で多少変わっても一致とみなす。
+REGULATION_AHASH = "1111111111111111110111111111111111111111111111111111100101111111011110000001001101101111111111100111111111111110010111111111111001001111111111100100101100101110011111111111111001110010110111100111111110000010011111111111111000000000000000000000000000000000"
 def img_urls(cell):
     out = []
     for u in re.split(r"[\s,、]+", (cell or "").strip()):
@@ -47,6 +50,12 @@ def save_img(url, pid, k):
         try:  # 幅900pxに縮めてWebPにする（容量を1/5〜1/8に）
             from PIL import Image
             im = Image.open(io.BytesIO(data)).convert("RGB")
+            g = im.convert("L").resize((16, 16), Image.LANCZOS)
+            px = list(g.getdata()); avg = sum(px) / len(px)
+            h = "".join("1" if p > avg else "0" for p in px)
+            if sum(1 for a, b in zip(h, REGULATION_AHASH) if a != b) <= 25:
+                print(f"  特典会レギュレーション画像のためサイトには載せません: {url}")
+                return ""
             if im.width > 800: im = im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS)
             name = f"{pid or 'img'}-{k+1}.webp"
             im.save(os.path.join(IMG_DIR, name), "WEBP", quality=62, method=6)
@@ -122,7 +131,7 @@ def main():
         if len(cands) > 1: log.append(f"? {n['date']} {n['name'][:20]}: 同じ日・会場に複数あるので手動確認"); continue
         if not cands:
             if n.get("ticket"): n["ticket"] = expand(n["ticket"])
-            n["imgs"] = [save_img(u, n.get("post"), k) for k, u in enumerate(n.pop("_imgs", []))] or None
+            n["imgs"] = [p for p in [save_img(u, n.get("post"), k) for k, u in enumerate(n.pop("_imgs", []))] if p] or None
             if not n["imgs"]: n.pop("imgs")
             S.append(n); log.append(f"＋ 追加 {n['date']} {n['name']}")
             if n["kind"] != "live": found.append(f"- {n['date']} 【{ {'cheki':'チェキ会','offkai':'オフ会'}[n['kind']] }】{n['name']}（{n['venue']}）")
@@ -134,7 +143,8 @@ def main():
         if n.get("parts") and not e.get("parts"): e["parts"] = n["parts"]; ch.append("parts")
         if n.get("address") and not e.get("address"): e["address"] = n["address"]; ch.append("address")
         if n.get("_imgs") and not e.get("imgs"):
-            e["imgs"] = [save_img(u, n.get("post"), k) for k, u in enumerate(n["_imgs"])]; ch.append("imgs")
+            saved = [p for p in [save_img(u, n.get("post"), k) for k, u in enumerate(n["_imgs"])] if p]
+            if saved: e["imgs"] = saved; ch.append("imgs")
         if e["name"].startswith("ライブ（詳細") and n["name"]: e["name"] = n["name"]; ch.append("name")
         for k in ("open", "start", "live", "meet", "price"):  # 時間と料金はシートを優先して上書き
             if n.get(k) and n[k] != e.get(k): e[k] = n[k]; ch.append(k + "(シート優先)" if e.get(k) else k)
@@ -154,7 +164,7 @@ def main():
             if t != e["ticket"]: e["ticket"] = t; log.append(f"✎ URL展開 {e['date']} {e['name'][:18]}")
     for e in S:
         if any(u.startswith("http") for u in e.get("imgs", [])):
-            e["imgs"] = [save_img(u, e.get("post"), k) for k, u in enumerate(e["imgs"])]
+            e["imgs"] = [p for p in [save_img(u, e.get("post"), k) for k, u in enumerate(e["imgs"])] if p]
     S.sort(key=lambda e: e["date"])
     lines = ["  {" + ", ".join(f"{k}:{js(e[k])}" for k in ORDER if k in e and e[k] not in (None, "", False)) + "}," for e in S]
     head = src[:src.index("const SCHEDULE = [")]

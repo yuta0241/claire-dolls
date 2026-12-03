@@ -111,7 +111,7 @@ const SCHEDULE = [
   {date:"2026-12-30", kind:"live", name:"ライブ（詳細は後日）"},
   {date:"2026-12-31", kind:"live", name:"ライブ（詳細は後日）"},
   {date:"2027-01-02", kind:"birthday", name:"らむ お誕生日", members:["ゆめの らむ"], note:"Happy Birthday!"},
-  {date:"2027-01-02", kind:"live", name:"アイドル甲子園 in SHIBUYA RING", venue:"渋谷RING", open:"10:45", start:"11:00", price:"前売4000円/当日5000円", ticket:"https://user.my-th.jp/tickets/event/RING-0102", major:true, post:"2128444137724944444", imgs:["images/posts/2128444137724944444-1.webp","images/posts/2128444137724944444-2.webp"]},
+  {date:"2027-01-02", kind:"live", name:"アイドル甲子園 in SHIBUYA RING", venue:"渋谷RING", open:"10:45", start:"11:00", price:"前売4000円/当日5000円", ticket:"https://user.my-th.jp/tickets/event/RING-0102", major:true, post:"2128444137724944444", imgs:["images/posts/2128444137724944444-1.webp"]},
   {date:"2027-01-03", kind:"live", name:"アイドル甲子園in Spotify O-nest", venue:"Spotify O-nest", open:"9:45", start:"10:15", price:"予約4000円/当日5000円", ticket:"https://user.my-th.jp/tickets/event/nest-0103", major:true, post:"2128444132083519803", imgs:["images/posts/2128444132083519803-1.webp"]},
   {date:"2027-01-04", kind:"live", name:"アイドル甲子園 in SHIBUYA RING", venue:"渋谷RING", open:"11:00", start:"11:15", price:"予約4000円/当日5000円", ticket:"https://user.my-th.jp/tickets/event/RING-0104", major:true, post:"2128444149192147410", imgs:["images/posts/2128444149192147410-1.webp"]},
   {date:"2027-01-09", kind:"live", name:"KAWAII PARTY", venue:"渋谷サーキット", open:"9:45", start:"10:00", price:"前方6000円/通常3000円/当日+1000円（入場時1ドリンク必須）", ticket:"https://ticketdive.com/event/KP__0109", post:"2125197755681562842", imgs:["images/posts/2125197755681562842-1.webp"]},
