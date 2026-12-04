@@ -111,7 +111,25 @@ def row_to_entry(r):
 ORDER = ["date","kind","name","venue","address","open","start","live","meet","parts","members","price","perk","ticket","major","post","imgs","bday","note"]
 def js(v): return json.dumps(v, ensure_ascii=False, separators=(",", ":")).replace('{"label"', '{label').replace(',"time"', ',time').replace(',"note"', ',note')
 
+VENUES_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid=1577949146"
+VENUES_PATH = os.path.join(ROOT, "data", "venues.js")
+def sync_venues(src=None):
+    """「会場名」シート（正式名称→表示名）を data/venues.js に書き出す。"""
+    try:
+        rows = list(csv.reader(io.StringIO(fetch(src or VENUES_URL))))[1:]
+    except Exception as e:
+        print(f"  会場名シートを読めませんでした（前回のまま）: {e}"); return
+    m = {}
+    for r in rows:
+        if len(r) >= 2 and r[0].strip() and r[1].strip():
+            m[re.sub(r"[\s　]", "", r[0]).lower()] = re.sub(r"[\s　]+", " ", r[1]).strip()
+    if not m: print("  会場名シートが空でした（前回のまま）"); return
+    body = "// 会場名の表示名（スプレッドシート「会場名」から自動生成。直接は編集しないでください）\nconst VENUES = " + json.dumps(m, ensure_ascii=False, indent=1) + ";\n"
+    old = open(VENUES_PATH, encoding="utf-8").read() if os.path.exists(VENUES_PATH) else ""
+    if body != old: open(VENUES_PATH, "w", encoding="utf-8").write(body); print(f"✎ 会場名の表示名を更新（{len(m)}件）")
+
 def main():
+    sync_venues(os.environ.get("VENUES_CSV"))
     args = [a for a in sys.argv[1:] if not a.startswith("--")]; dry = "--dry" in sys.argv
     rows = list(csv.DictReader(io.StringIO(fetch(args[0] if args else DEFAULT_URL))))
     src = fetch_text = open(PATH, encoding="utf-8").read()

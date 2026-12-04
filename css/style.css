@@ -540,3 +540,9 @@ dialog#lightbox::backdrop{background:rgba(40,42,78,.72);backdrop-filter:blur(6px
   .ds-cal .cal-day.sel .mc{outline:1.5px solid #fff}
   .ds-cal .cal-day.sel{background:var(--peri-deep)}
 }
+
+/* 会場名ラベルは2行まで折り返す */
+@media(max-width:700px){
+  .mc{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.2;padding:1px 3px;font-size:8.5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  .ds-cal .cal-grid.dc-grid .cal-day{min-height:62px}
+}

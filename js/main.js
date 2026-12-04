@@ -117,10 +117,13 @@ const viewToggle = () => `<div class="view-toggle" role="group" aria-label="表�
 const monthTabs = (months, mLabel) => `<div class="tabs" role="group" aria-label="月を選ぶ">${months.map(m => `<button type="button" class="tab" data-m="${m}" aria-pressed="${m === schState.month}">${mLabel(m)}</button>`).join("")}</div>`;
 
 /* カレンダーのマスに出す短い会場名 */
+/* 和文と英字の境目に改行の候補（ゼロ幅スペース）を入れる */
+const softBreak = s => s.replace(/([ぁ-んァ-ヶー一-龥])(?=[A-Za-z0-9])/g, "$1\u200b").replace(/([A-Za-z0-9!.])(?=[ぁ-んァ-ヶー一-龥])/g, "$1\u200b");
 function venueShort(e){
   if (e.kind === "birthday") return "🎂" + ((e.name || "").split(" ")[0] || "");
   let v = (e.venue || "").replace(/[\s　]+/g, "");
   if (!v) return "未定";
+  if (typeof VENUES !== "undefined" && VENUES[v.toLowerCase()]) return softBreak(VENUES[v.toLowerCase()]);
   v = v.replace(/(TOKYO|AKIHABARA|EBISU)$/i, "").replace(/^Spotify/i, "").replace(/^GOTANDA/i, "").replace(/^(渋谷|池袋|新宿|秋葉原|五反田|浅草|恵比寿|日暮里)(?=.{2,})/, "");
   const AL = [[/SOUNDPEACE/i,"PEACE"],[/COSMIC/i,"COSMIC"],[/コズミック/,"コズミ"],[/BlackHole/i,"B.Hole"],[/カメイドクロック|カメクロ/,"カメクロ"],[/サンフロリア/,"サンフロ"],[/ネコシアター/,"ネコ劇場"],[/豊島区民/,"区民C"],[/サーキット/,"サーキ"],[/ベルサール/,"ベルサ"],[/ヴィレッジヴァンガード/,"VV"],[/キネマ倶楽部/,"キネマ"],[/複数会場/,"複数"]];
   for (const [re, s] of AL) if (re.test(v)) return s;
