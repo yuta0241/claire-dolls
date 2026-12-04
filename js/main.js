@@ -96,9 +96,15 @@ function evCard(e, id, isNext){
     </div>`;
   const bdM = e.bday ? memberOf(e.bday) : null;
   const bdShort = bdM ? (bdM.name.split(/\s+/)[1] || bdM.name) : (e.bday || "");
+  const dbM = e.debut ? memberOf(e.debut) : null;
+  const dbShort = dbM ? (dbM.name.split(/\s+/)[1] || dbM.name) : (e.debut || "");
+  const flags = [
+    e.bday ? `<span class="ev-bday">🎀 ${esc(bdShort)}生誕祭 🎂</span>` : (e.major ? `<span class="ev-major">★ 重要LIVE</span>` : ""),
+    e.debut ? `<span class="ev-debut">🎀 ${esc(dbShort)}お披露目</span>` : "",
+  ].join("");
   return `
-  <article class="ev${isNext ? " next" : ""}${e.major && !e.bday ? " major" : ""}${e.bday ? " bday" : ""} k-${kind}"${e.bday ? ` style="--mc:${bdM ? bdM.color : "#f08fb0"}"` : ""}>
-    ${e.bday ? `<span class="ev-bday">🎀 ${esc(bdShort)}生誕祭 🎂</span>` : (e.major ? `<span class="ev-major">★ 重要LIVE</span>` : "")}
+  <article class="ev${isNext ? " next" : ""}${e.major && !e.bday ? " major" : ""}${e.bday ? " bday" : ""}${e.debut ? " debut" : ""} k-${kind}"${e.bday ? ` style="--mc:${bdM ? bdM.color : "#f08fb0"}"` : ""}>
+    ${flags ? `<div class="ev-flags">${flags}</div>` : ""}
     ${isNext ? `<span class="ev-next">NEXT${daysTo(e.date) > 1 ? ` ・ あと${daysTo(e.date)}日` : ""}</span>` : ""}
     <div class="ev-meta">${e.bday ? `<span class="kind-badge bday">🎂 生誕祭</span>` : ""}${KIND[kind] ? `<span class="kind-badge ${kind}">${KIND[kind]}</span>` : ""}${e.start ? `<span class="ev-start">開演 ${esc(e.start)}</span>` : ""}${e.venue ? `<span>${esc(e.venue)}</span>` : ""}</div>
     <h4 class="ev-name">${esc(e.name)}</h4>

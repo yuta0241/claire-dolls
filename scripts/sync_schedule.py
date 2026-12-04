@@ -104,11 +104,13 @@ def row_to_entry(r):
     if g("料金"): e["price"] = re.sub(r"\s+", "", g("料金")).replace("＋", "+").replace("(D別)", "（D別）")
     if g("チケットURL"): e["ticket"] = g("チケットURL")
     if re.search(r"重要LIVE", g("本文そのまま")): e["major"] = True
+    dm = re.search(r"([ぁ-んァ-ヶー]{2,10})お披露目", g("本文そのまま"))
+    if dm: e["debut"] = dm.group(1)
     pid = g("投稿ID")
     if re.match(r"^\d+$", pid): e["post"] = pid
     return e
 
-ORDER = ["date","kind","name","venue","address","open","start","live","meet","parts","members","price","perk","ticket","major","post","imgs","bday","note"]
+ORDER = ["date","kind","name","venue","address","open","start","live","meet","parts","members","price","perk","ticket","major","debut","post","imgs","bday","note"]
 def js(v): return json.dumps(v, ensure_ascii=False, separators=(",", ":")).replace('{"label"', '{label').replace(',"time"', ',time').replace(',"note"', ',note')
 
 VENUES_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid=1577949146"
@@ -175,6 +177,7 @@ def main():
         for k in ("perk", "post"):
             if n.get(k) and not e.get(k): e[k] = n[k]; ch.append(k)
         if n.get("major") and not e.get("major"): e["major"] = True; ch.append("major")
+        if n.get("debut") and not e.get("debut"): e["debut"] = n["debut"]; ch.append("debut")
         if n.get("ticket") and (not e.get("ticket") or "t.co/" in e.get("ticket", "")):
             t = expand(n["ticket"])
             if t != e.get("ticket"): e["ticket"] = t; ch.append("ticket")
