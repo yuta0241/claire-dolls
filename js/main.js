@@ -410,7 +410,7 @@ function openDay(){
   const calEl = document.getElementById("ds-cal");
   calEl.innerHTML = dayCalCache;
   calEl.style.height = ""; calEl.style.overflow = ""; calEl.style.transition = "";
-  dsCalCollapsed = false; dsCalAnim = false;
+  dsCalCollapsed = false; dsCalAnim = false; dsCalTarget = false;
   dbox.innerHTML = dayHtmlCache || `<p class="sch-empty">この月の予定はまだありません</p>`;
   dbox.scrollTop = 0;
   root.classList.add("lock");
@@ -423,8 +423,9 @@ if (window.visualViewport) window.visualViewport.addEventListener("resize", fitD
 window.addEventListener("resize", fitDaySheet);
 
 /* スクロールしたらシート内カレンダーを選んだ週だけに畳み、上に戻すと広げる */
-let dsCalCollapsed = false, dsCalAnim = false, dsCalLockUntil = 0;
+let dsCalCollapsed = false, dsCalAnim = false, dsCalTarget = false;
 function setDsCalCollapsed(on){
+  dsCalTarget = on;
   const cal = document.getElementById("ds-cal");
   const grid = cal && cal.querySelector(".dc-grid");
   if (!grid || dsCalAnim || on === dsCalCollapsed) return;
@@ -433,7 +434,6 @@ function setDsCalCollapsed(on){
   if (on && selIdx < 0) return;
   const rowStart = on ? Math.floor(selIdx / 7) * 7 : -1;
   dsCalCollapsed = on;
-  dsCalLockUntil = Date.now() + 300;
   const apply = () => { cells.forEach((c, i) => { c.style.display = on ? ((i >= rowStart && i < rowStart + 7) ? "" : "none") : ""; }); };
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(); return; }
   dsCalAnim = true;
@@ -445,15 +445,22 @@ function setDsCalCollapsed(on){
   requestAnimationFrame(() => {
     cal.style.transition = "height .25s ease";
     cal.style.height = H1 + "px";
-    setTimeout(() => { cal.style.transition = ""; cal.style.height = ""; cal.style.overflow = ""; dsCalAnim = false; }, 280);
+    setTimeout(() => {
+      cal.style.transition = ""; cal.style.height = ""; cal.style.overflow = ""; dsCalAnim = false;
+      if (dsCalTarget !== dsCalCollapsed) setDsCalCollapsed(dsCalTarget);
+    }, 280);
   });
 }
 dbox.addEventListener("scroll", () => {
   if (!dsheet.open) return;
   const y = dbox.scrollTop;
-  if (y > 24 && !dsCalCollapsed) setDsCalCollapsed(true);
-  else if (y <= 2 && dsCalCollapsed && Date.now() > dsCalLockUntil) setDsCalCollapsed(false);
+  if (y > 24) setDsCalCollapsed(true);
+  else if (y <= 2) setDsCalCollapsed(false);
 }, { passive: true });
+/* 畳んだカレンダーの余白タップでも広げられるように（戻る手段の保険） */
+document.getElementById("ds-cal").addEventListener("click", e => {
+  if (dsCalCollapsed && !e.target.closest("button")) setDsCalCollapsed(false);
+});
 function closeDay(){
   if (!dsheet.open || dsheet.classList.contains("closing")) return;
   dsheet.classList.add("closing");
