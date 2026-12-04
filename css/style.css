@@ -532,7 +532,7 @@ dialog#lightbox::backdrop{background:rgba(40,42,78,.72);backdrop-filter:blur(6px
   .ds-cal .cal-grid.dc-grid .cal-day{min-height:60px;padding:4px 1px 3px;gap:2px;justify-content:flex-start;overflow:hidden}
   .ds-cal .cal-day .n{font-size:14px;line-height:1.1}
   .mc-list{display:flex;flex-direction:column;gap:2px;width:100%;align-items:stretch}
-  .mc{display:block;font-style:normal;font-size:9px;line-height:1.35;font-weight:700;padding:0 3px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left;color:#fff;background:#ec8fb0;letter-spacing:-.02em}
+  .mc{display:block;font-style:normal;font-size:9px;line-height:1.35;font-weight:700;padding:0 3px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:center;color:#fff;background:#ec8fb0;letter-spacing:-.02em}
   .mc.k-cheki{background:#5db8e0}.mc.k-offkai{background:#eba840}.mc.k-event{background:#a98ade}.mc.k-birthday{background:#f5a3c4}
   .mc.major{background:#c99a1c}
   .mc.more{background:none;color:var(--ink-soft);padding:0;text-align:center;font-size:9px}
@@ -546,3 +546,5 @@ dialog#lightbox::backdrop{background:rgba(40,42,78,.72);backdrop-filter:blur(6px
   .mc{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.2;padding:1px 3px;font-size:8.5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
   .ds-cal .cal-grid.dc-grid .cal-day{min-height:62px}
 }
+
+.mc{text-align:center}
