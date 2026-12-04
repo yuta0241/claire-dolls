@@ -155,6 +155,12 @@ def main():
             if n["kind"] != "live": found.append(f"- {n['date']} 【{ {'cheki':'チェキ会','offkai':'オフ会'}[n['kind']] }】{n['name']}（{n['venue']}）")
             continue
         e = cands[0]; ch = []
+        # 再告知（同じイベント名のまま投稿が差し替わった）場合は告知元と画像も最新に差し替える（2026-12-04 ユーザー指定）
+        if n.get("post") and e.get("post") and n["post"] != e["post"] and n["name"] == e["name"]:
+            e["post"] = n["post"]; ch.append("post(再告知)")
+            if n.get("_imgs"):
+                saved = [p for p in [save_img(u, n.get("post"), k) for k, u in enumerate(n["_imgs"])] if p]
+                if saved: e["imgs"] = saved; ch.append("imgs(再告知)")
         if "画像参照" in e.get("venue", "") and n["venue"] and "画像参照" not in n["venue"]:
             e["venue"] = n["venue"]; ch.append("venue")
             if n.get("address"): e["address"] = n["address"]
