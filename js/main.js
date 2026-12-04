@@ -116,6 +116,20 @@ function evCard(e, id, isNext){
 const viewToggle = () => `<div class="view-toggle" role="group" aria-label="表示の切り替え"><button type="button" data-view="cal" aria-pressed="${schState.view==="cal"}">カレンダー</button><button type="button" data-view="list" aria-pressed="${schState.view==="list"}">リスト</button></div>`;
 const monthTabs = (months, mLabel) => `<div class="tabs" role="group" aria-label="月を選ぶ">${months.map(m => `<button type="button" class="tab" data-m="${m}" aria-pressed="${m === schState.month}">${mLabel(m)}</button>`).join("")}</div>`;
 
+/* カレンダーのマスに出す短い会場名 */
+function venueShort(e){
+  if (e.kind === "birthday") return "🎂" + ((e.name || "").split(" ")[0] || "");
+  let v = (e.venue || "").replace(/[\s　]+/g, "");
+  if (!v) return "未定";
+  v = v.replace(/(TOKYO|AKIHABARA|EBISU)$/i, "").replace(/^Spotify/i, "").replace(/^GOTANDA/i, "").replace(/^(渋谷|池袋|新宿|秋葉原|五反田|浅草|恵比寿|日暮里)(?=.{2,})/, "");
+  const AL = [[/SOUNDPEACE/i,"PEACE"],[/COSMIC/i,"COSMIC"],[/コズミック/,"コズミ"],[/BlackHole/i,"B.Hole"],[/カメイドクロック|カメクロ/,"カメクロ"],[/サンフロリア/,"サンフロ"],[/ネコシアター/,"ネコ劇場"],[/豊島区民/,"区民C"],[/サーキット/,"サーキ"],[/ベルサール/,"ベルサ"],[/ヴィレッジヴァンガード/,"VV"],[/キネマ倶楽部/,"キネマ"],[/複数会場/,"複数"]];
+  for (const [re, s] of AL) if (re.test(v)) return s;
+  return v.replace(/[（(].*$/, "") || (e.venue || "");
+}
+function miniChips(evs){
+  const shown = evs.slice(0, 2), rest = evs.length - shown.length;
+  return `<span class="mc-list">${shown.map(e => `<i class="mc k-${e.kind||"live"}${e.major ? " major" : ""}">${e.major ? "★" : ""}${esc(venueShort(e))}</i>`).join("")}${rest > 0 ? `<i class="mc more">+${rest}</i>` : ""}</span>`;
+}
 function renderCal(all, inMonth, months, mLabel, nextEv, today){
   const byDate = {};
   inMonth.forEach(e => (byDate[e.date] = byDate[e.date] || []).push(e));
@@ -139,8 +153,17 @@ function renderCal(all, inMonth, months, mLabel, nextEv, today){
       : `<span class="${cls}"><span class="n">${d}</span>${marks}</span>`;
   }
   const head = ["日","月","火","水","木","金","土"].map((w,i) => `<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("");
+  let miniCells = "";
+  for (let i = 0; i < first; i++) miniCells += `<span class="cal-day blank"></span>`;
+  for (let d = 1; d <= len; d++) {
+    const ds = `${schState.month}-${String(d).padStart(2,"0")}`, evs = byDate[ds] || [], wd = (first + d - 1) % 7;
+    const cls = ["cal-day", wd===6?"sat":wd===0?"sun":"", evs.length?"has":"none", ds<today?"past":"", ds===today?"today":"", ds===schState.sel?"sel":""].filter(Boolean).join(" ");
+    miniCells += evs.length
+      ? `<button type="button" class="${cls}" data-day="${ds}" aria-pressed="${ds===schState.sel}" aria-label="${m}月${d}日 予定${evs.length}件"><span class="n">${d}</span>${miniChips(evs)}</button>`
+      : `<span class="${cls}"><span class="n">${d}</span></span>`;
+  }
   const mi = months.indexOf(schState.month);
-  dayCalCache = `<div class="dc-head"><button type="button" data-mnav="-1" aria-label="前の月" ${mi <= 0 ? "disabled" : ""}>‹</button><span>${y}年${m}月</span><button type="button" data-mnav="1" aria-label="次の月" ${mi >= months.length - 1 ? "disabled" : ""}>›</button></div><div class="cal-wd">${head}</div><div class="cal-grid">${cells}</div>`;
+  dayCalCache = `<div class="dc-head"><button type="button" data-mnav="-1" aria-label="前の月" ${mi <= 0 ? "disabled" : ""}>‹</button><span>${y}年${m}月</span><button type="button" data-mnav="1" aria-label="次の月" ${mi >= months.length - 1 ? "disabled" : ""}>›</button></div><div class="cal-wd">${head}</div><div class="cal-grid dc-grid">${miniCells}</div>`;
   const cal = `<div class="cal"><div class="cal-wd">${head}</div><div class="cal-grid">${cells}</div>
     <p class="cal-legend"><span><i></i>ライブ</span><span><i class="k-cheki"></i>チェキ会</span><span><i class="k-offkai"></i>オフ会</span><span><i class="k-event"></i>イベント</span><span><b>★</b>重要LIVE</span><span>🎂誕生日</span></p></div>`;
   let detail;

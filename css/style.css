@@ -524,3 +524,19 @@ dialog#lightbox::backdrop{background:rgba(40,42,78,.72);backdrop-filter:blur(6px
 .lb-prev{left:8px}.lb-next{right:8px}
 .lb-count{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;font-weight:700;font-size:13px;letter-spacing:.1em;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 @media(hover:none){.lb-nav{display:none}}
+
+/* 日付シート上のカレンダー：少し大きくして、会場名のラベルを表示 */
+@media(max-width:700px){
+  .ds-cal{padding:8px 6px 6px}
+  .ds-cal .cal-grid.dc-grid{gap:3px 2px}
+  .ds-cal .cal-grid.dc-grid .cal-day{min-height:60px;padding:4px 1px 3px;gap:2px;justify-content:flex-start;overflow:hidden}
+  .ds-cal .cal-day .n{font-size:14px;line-height:1.1}
+  .mc-list{display:flex;flex-direction:column;gap:2px;width:100%;align-items:stretch}
+  .mc{display:block;font-style:normal;font-size:9px;line-height:1.35;font-weight:700;padding:0 3px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left;color:#fff;background:#ec8fb0;letter-spacing:-.02em}
+  .mc.k-cheki{background:#5db8e0}.mc.k-offkai{background:#eba840}.mc.k-event{background:#a98ade}.mc.k-birthday{background:#f5a3c4}
+  .mc.major{background:#c99a1c}
+  .mc.more{background:none;color:var(--ink-soft);padding:0;text-align:center;font-size:9px}
+  .ds-cal .cal-day.past .mc{opacity:.55}
+  .ds-cal .cal-day.sel .mc{outline:1.5px solid #fff}
+  .ds-cal .cal-day.sel{background:var(--peri-deep)}
+}
