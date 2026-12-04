@@ -388,6 +388,29 @@ a.ev-post:hover{border-color:var(--ink);transform:translateY(-2px)}
 @keyframes shine{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
 @media(prefers-reduced-motion:reduce){.ev-major{animation:none}}
 
+/* 生誕祭：紙吹雪フレーム＋グラデリボンでお祝い感を出す（2026-12-04 ユーザー選択のC案）。--mc はその子のメンバーカラー */
+.ev.bday{--mc:#f08fb0;border:3px solid transparent;padding-top:22px;
+  background:linear-gradient(#fff,#fff) padding-box,
+  linear-gradient(120deg,#ff9ec4,#b48be0 38%,#ffd98a 62%,#ff9ec4) border-box;
+  box-shadow:0 10px 24px rgba(180,139,224,.22)}
+.ev.bday.next{box-shadow:0 0 0 2px rgba(180,139,224,.45),0 10px 24px rgba(180,139,224,.25)}
+.ev.bday::before{content:"";position:absolute;top:0;left:0;right:0;height:16px;border-radius:20px 20px 0 0;pointer-events:none;
+  background-image:
+    radial-gradient(circle 3px at 22px 6px,#ff8fb8 98%,transparent),
+    radial-gradient(circle 2.4px at 64px 11px,#b48be0 98%,transparent),
+    radial-gradient(circle 2.8px at 110px 5px,#f5c04e 98%,transparent),
+    radial-gradient(circle 2.4px at 158px 10px,var(--mc) 98%,transparent),
+    radial-gradient(circle 3px at 205px 6px,#7cc8ee 98%,transparent),
+    radial-gradient(circle 2.4px at 252px 11px,#ff8fb8 98%,transparent),
+    radial-gradient(circle 2.8px at 300px 5px,#b48be0 98%,transparent),
+    radial-gradient(circle 2.4px at 340px 10px,#f5c04e 98%,transparent)}
+.ev-bday{position:absolute;top:-13px;left:14px;display:inline-flex;align-items:center;gap:4px;
+  font-family:"Fredoka","Zen Maru Gothic",sans-serif;font-weight:600;font-size:12px;letter-spacing:.08em;color:#fff;
+  background:linear-gradient(100deg,#ff8fb8 0%,#b48be0 55%,#ff8fb8 110%);background-size:220% 100%;
+  border:1px solid #e58ec0;border-radius:999px;padding:1px 14px 1px 10px;box-shadow:0 2px 6px rgba(180,139,224,.4);
+  animation:shine 4s ease-in-out infinite;text-shadow:0 1px 2px rgba(120,40,90,.35)}
+@media(prefers-reduced-motion:reduce){.ev-bday{animation:none}}
+
 /* footer */
 footer{margin-top:20px;background:#fff;text-align:center;font-size:12px;color:var(--ink-soft);padding:0 0 56px}
 footer::before{
