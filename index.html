@@ -183,8 +183,8 @@
 <style>
   .cd-popup-overlay{position:fixed;inset:0;z-index:9999;background:rgba(43,25,70,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s ease}
   .cd-popup-overlay.is-open{opacity:1;pointer-events:auto}
-  .cd-popup{width:min(420px,100%);max-height:92svh;overflow:auto;background:#fff;border-radius:22px;border:2px solid #e6d7ff;box-shadow:0 18px 50px rgba(90,50,140,.35);transform:translateY(10px) scale(.98);transition:transform .25s ease;font-family:inherit}
-  .cd-popup-overlay.is-open .cd-popup{transform:none}
+  .cd-popup{width:min(420px,100%);max-height:calc(100svh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:22px;border:2px solid #e6d7ff;box-shadow:0 18px 50px rgba(90,50,140,.35);transform:translateY(10px) scale(calc(var(--cd-fit,1)*.98));transition:transform .25s ease;font-family:inherit}
+  .cd-popup-overlay.is-open .cd-popup{transform:scale(var(--cd-fit,1))}
   .cd-popup__head{position:relative;background:linear-gradient(135deg,#3b2358,#7b4fa6 55%,#c86aa8);color:#fff;padding:14px 16px 12px}
   .cd-popup__badge{display:inline-block;background:linear-gradient(90deg,#d4af37,#f3d27a);color:#4a3200;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;letter-spacing:.06em}
   .cd-popup__close{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:#5b3a86;font-size:18px;font-weight:800;cursor:pointer}
@@ -229,8 +229,26 @@
 
   var overlay = document.getElementById('cdPopup');
   if (!overlay) return;
+  var popup = overlay.querySelector('.cd-popup');
+  var pimg = overlay.querySelector('.cd-popup__img');
+  function fit() {
+    if (!popup || overlay.hidden) return;
+    popup.style.maxHeight = 'none';
+    popup.style.overflow = 'visible';
+    var vv = window.visualViewport;
+    var availH = (vv ? vv.height : window.innerHeight) - 32;
+    var availW = (vv ? vv.width : window.innerWidth) - 32;
+    var sc = Math.min(1, availH / popup.offsetHeight, availW / popup.offsetWidth);
+    if (sc > 0 && isFinite(sc)) popup.style.setProperty('--cd-fit', sc.toFixed(4));
+  }
   overlay.hidden = false;
-  requestAnimationFrame(function () { overlay.classList.add('is-open'); });
+  fit();
+  requestAnimationFrame(function () { fit(); overlay.classList.add('is-open'); });
+  if (pimg) { if (pimg.complete) fit(); else pimg.addEventListener('load', fit); }
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
   document.body.style.overflow = 'hidden';
 
   function close() {
