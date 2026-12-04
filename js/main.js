@@ -397,13 +397,27 @@ document.getElementById("video-list").innerHTML = VIDEOS.length
 
 /* ---------- スマホ：日付タップで予定シートを開く ---------- */
 const dsheet = document.getElementById("daysheet"), dbox = document.getElementById("ds-body");
+function fitDaySheet(){
+  if (!dsheet.open) return;
+  const vv = window.visualViewport;
+  if (!vv) return;
+  dsheet.style.height = vv.height + "px";
+  dsheet.style.maxHeight = vv.height + "px";
+  dsheet.style.top = vv.offsetTop + "px";
+  dsheet.style.left = vv.offsetLeft + "px";
+}
 function openDay(){
   document.getElementById("ds-cal").innerHTML = dayCalCache;
   dbox.innerHTML = dayHtmlCache || `<p class="sch-empty">この月の予定はまだありません</p>`;
   dbox.scrollTop = 0;
   root.classList.add("lock");
   if (!dsheet.open) dsheet.showModal();
+  fitDaySheet();
+  requestAnimationFrame(() => { fitDaySheet(); dbox.scrollTop = 0; });
+  setTimeout(() => { fitDaySheet(); if (dbox.scrollTop < 40) dbox.scrollTop = 0; }, 380);
 }
+if (window.visualViewport) window.visualViewport.addEventListener("resize", fitDaySheet);
+window.addEventListener("resize", fitDaySheet);
 function closeDay(){
   if (!dsheet.open || dsheet.classList.contains("closing")) return;
   dsheet.classList.add("closing");
