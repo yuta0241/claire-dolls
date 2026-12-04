@@ -5,7 +5,7 @@ const VENUES = {
  "渋谷vident": "渋谷VIDENT",
  "浅草vampkin": "浅草VAMPKIN",
  "池袋soundpeace": "池袋サウピ",
- "twinboxakihabara": "TwinBox",
+ "twinboxakihabara": "秋葉原TwinBox",
  "spotifyo-nest": "渋谷O-nest",
  "日暮里ネコシアター": "ネコシアター",
  "渋谷ring": "渋谷RING",
