@@ -407,7 +407,10 @@ function fitDaySheet(){
   dsheet.style.left = vv.offsetLeft + "px";
 }
 function openDay(){
-  document.getElementById("ds-cal").innerHTML = dayCalCache;
+  const calEl = document.getElementById("ds-cal");
+  calEl.innerHTML = dayCalCache;
+  calEl.style.height = ""; calEl.style.overflow = ""; calEl.style.transition = "";
+  dsCalCollapsed = false; dsCalAnim = false;
   dbox.innerHTML = dayHtmlCache || `<p class="sch-empty">この月の予定はまだありません</p>`;
   dbox.scrollTop = 0;
   root.classList.add("lock");
@@ -418,6 +421,39 @@ function openDay(){
 }
 if (window.visualViewport) window.visualViewport.addEventListener("resize", fitDaySheet);
 window.addEventListener("resize", fitDaySheet);
+
+/* スクロールしたらシート内カレンダーを選んだ週だけに畳み、上に戻すと広げる */
+let dsCalCollapsed = false, dsCalAnim = false, dsCalLockUntil = 0;
+function setDsCalCollapsed(on){
+  const cal = document.getElementById("ds-cal");
+  const grid = cal && cal.querySelector(".dc-grid");
+  if (!grid || dsCalAnim || on === dsCalCollapsed) return;
+  const cells = [...grid.children];
+  const selIdx = cells.findIndex(c => c.classList.contains("sel"));
+  if (on && selIdx < 0) return;
+  const rowStart = on ? Math.floor(selIdx / 7) * 7 : -1;
+  dsCalCollapsed = on;
+  dsCalLockUntil = Date.now() + 300;
+  const apply = () => { cells.forEach((c, i) => { c.style.display = on ? ((i >= rowStart && i < rowStart + 7) ? "" : "none") : ""; }); };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(); return; }
+  dsCalAnim = true;
+  const H0 = cal.offsetHeight;
+  cal.style.height = H0 + "px";
+  cal.style.overflow = "hidden";
+  apply();
+  const H1 = cal.scrollHeight;
+  requestAnimationFrame(() => {
+    cal.style.transition = "height .25s ease";
+    cal.style.height = H1 + "px";
+    setTimeout(() => { cal.style.transition = ""; cal.style.height = ""; cal.style.overflow = ""; dsCalAnim = false; }, 280);
+  });
+}
+dbox.addEventListener("scroll", () => {
+  if (!dsheet.open) return;
+  const y = dbox.scrollTop;
+  if (y > 24 && !dsCalCollapsed) setDsCalCollapsed(true);
+  else if (y <= 2 && dsCalCollapsed && Date.now() > dsCalLockUntil) setDsCalCollapsed(false);
+}, { passive: true });
 function closeDay(){
   if (!dsheet.open || dsheet.classList.contains("closing")) return;
   dsheet.classList.add("closing");
