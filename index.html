@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261204">
+<link rel="stylesheet" href="css/style.css?v=20261204-2">
 </head>
 <body>
 
@@ -56,6 +56,7 @@
     <figure class="hero-photo">
       <img src="images/group-1400.webp" srcset="images/group-800.webp 800w, images/group-1400.webp 1400w" sizes="(max-width:700px) 94vw, 900px" alt="Claire♡Dolls のグループ写真" width="1400" height="933" fetchpriority="high">
       <span class="spark a">✦</span><span class="spark b">✧</span><span class="spark c">✦</span>
+      <button type="button" class="a2hs-btn" id="a2hsBtn" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><defs><linearGradient id="a2hsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a4a8d6"/><stop offset="1" stop-color="#e88bbd"/></linearGradient></defs><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="url(#a2hsG)"/><path d="M12 7.6v8.8M7.6 12h8.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span>ホーム画面に追加</span></button>
     </figure>
     <div class="hero-panel hero-card">
       <h1 class="sr">Claire♡Dolls（クレドル）ファンサイト</h1>
@@ -137,6 +138,30 @@
   </div>
 </dialog>
 
+<dialog id="a2hsGuide" aria-label="ホーム画面への追加方法">
+  <div class="a2hs-card">
+    <p class="a2hs-ttl">🎀 ホーム画面に追加</p>
+    <p class="a2hs-lead">追加するとアプリみたいにすぐ開けて、<br>予定のチェックがもっと楽になるよ</p>
+    <ol class="a2hs-steps" id="a2hsStepsIos">
+      <li>画面の下にある共有ボタン <svg class="a2hs-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5v-11M7.8 6.2 12 2l4.2 4.2M6 10.5H4.8A1.8 1.8 0 0 0 3 12.3v7.4A1.8 1.8 0 0 0 4.8 21.5h14.4a1.8 1.8 0 0 0 1.8-1.8v-7.4a1.8 1.8 0 0 0-1.8-1.8H18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> をタップ</li>
+      <li>「ホーム画面に追加」を選ぶ</li>
+      <li>右上の「追加」をタップして完了！</li>
+    </ol>
+    <ol class="a2hs-steps" id="a2hsStepsIos26" hidden>
+      <li>画面右下の「…」をタップ</li>
+      <li>メニューの上にある「共有」をタップ</li>
+      <li>「もっと見る」→「ホーム画面に追加」を選ぶ</li>
+      <li>右上の「追加」をタップして完了！</li>
+    </ol>
+    <ol class="a2hs-steps" id="a2hsStepsAnd" hidden>
+      <li>ブラウザのメニュー（︙）をタップ</li>
+      <li>「ホーム画面に追加」または「アプリをインストール」を選ぶ</li>
+      <li>「追加／インストール」をタップして完了！</li>
+    </ol>
+    <button type="button" class="btn fill a2hs-ok" id="a2hsOk">わかった</button>
+  </div>
+</dialog>
+
 <dialog id="profile" aria-label="メンバープロフィール">
   <div class="sheet" id="sheet">
     <div class="grab" id="grab" aria-hidden="true"><span></span></div>
@@ -169,7 +194,7 @@
 <script src="data/members.js"></script>
 <script src="data/videos.js"></script>
 <script src="data/music.js"></script>
-<script src="js/main.js?v=20261204-3"></script>
+<script src="js/main.js?v=20261204-4"></script>
 <!-- ============================================================
   Claire♡Dolls ファンサイト用 起動時ポップアップ
   使い方:

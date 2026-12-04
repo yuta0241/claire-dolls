@@ -503,3 +503,34 @@ window.matchMedia("(max-width:700px)").addEventListener("change", () => { if (ds
   lb.addEventListener("keydown", e => { if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); });
   lb.addEventListener("close", () => { track.innerHTML = ""; });
 })();
+
+/* ホーム画面に追加（スマホのみ表示・インストール済み／スタンドアロンでは出さない） */
+(() => {
+  const btn = document.getElementById("a2hsBtn");
+  if (!btn) return;
+  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) return;
+  btn.hidden = false;
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
+  window.addEventListener("appinstalled", () => { btn.hidden = true; });
+  const guide = document.getElementById("a2hsGuide");
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && "ontouchend" in document);
+  if (guide) {
+    const m = navigator.userAgent.match(/(?:iphone os|cpu os) (\d+)_/i), iosVer = m ? +m[1] : null;
+    const lists = { ios: document.getElementById("a2hsStepsIos"), ios26: document.getElementById("a2hsStepsIos26"), and: document.getElementById("a2hsStepsAnd") };
+    const key = !isIOS ? "and" : (iosVer && iosVer >= 26 ? "ios26" : "ios");
+    for (const k in lists) if (lists[k]) lists[k].hidden = k !== key;
+  }
+  btn.addEventListener("click", async () => {
+    if (deferred) {
+      deferred.prompt();
+      const r = await deferred.userChoice.catch(() => null);
+      deferred = null;
+      if (r && r.outcome === "accepted") btn.hidden = true;
+    } else if (guide) guide.showModal();
+  });
+  if (guide) {
+    document.getElementById("a2hsOk")?.addEventListener("click", () => guide.close());
+    guide.addEventListener("click", e => { if (e.target === guide) guide.close(); });
+  }
+})();

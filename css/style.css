@@ -582,3 +582,24 @@ dialog#lightbox::backdrop{background:rgba(40,42,78,.72);backdrop-filter:blur(6px
 }
 
 .mc{text-align:center}
+
+/* ホーム画面に追加ボタン（ヒーロー写真の右上・スマホのみ） */
+.a2hs-btn{display:none}
+@media(max-width:700px){
+  .a2hs-btn{position:absolute;top:12px;right:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1.5px solid #d9d4f5;background:rgba(255,255,255,.95);color:var(--peri-deep);font-family:inherit;font-size:12px;font-weight:700;letter-spacing:.02em;box-shadow:0 4px 14px rgba(90,80,160,.28);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .a2hs-btn:active{transform:scale(.96)}
+}
+/* 追加方法の案内ダイアログ */
+dialog#a2hsGuide{padding:0;border:0;background:transparent;max-width:none;max-height:none;margin:auto;color:var(--ink)}
+dialog#a2hsGuide::backdrop{background:rgba(72,74,114,.48);backdrop-filter:blur(3px)}
+.a2hs-card{position:relative;width:min(324px,86vw);background:#fff;border-radius:24px;padding:22px 20px 18px;text-align:center;box-shadow:0 18px 50px rgba(90,50,140,.3)}
+.a2hs-card::after{content:"";position:absolute;inset:7px;border:1.5px dashed var(--peri);border-radius:18px;pointer-events:none}
+dialog#a2hsGuide[open] .a2hs-card{animation:a2hs-in .26s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes a2hs-in{from{opacity:0;transform:scale(.94) translateY(10px)}}
+.a2hs-ttl{margin:0;font-size:17px;font-weight:700;color:var(--peri-deep)}
+.a2hs-lead{margin:8px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink-soft)}
+.a2hs-steps{margin:14px 4px 4px;padding:0 0 0 22px;text-align:left;font-size:13px;line-height:1.65;color:var(--ink)}
+.a2hs-steps li{margin:5px 0}
+.a2hs-steps li::marker{color:var(--peri-deep);font-weight:700}
+.a2hs-share{width:15px;height:15px;vertical-align:-2px;color:var(--peri-deep)}
+.a2hs-ok{margin-top:14px;position:relative;z-index:1}
