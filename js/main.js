@@ -141,6 +141,30 @@ function miniChips(evs){
   const shown = evs.slice(0, 2), rest = evs.length - shown.length;
   return `<span class="mc-list">${shown.map(e => `<i class="mc k-${e.kind||"live"}${e.major ? " major" : ""}">${e.major ? "★" : ""}${esc(venueShort(e))}</i>`).join("")}${rest > 0 ? `<i class="mc more">+${rest}</i>` : ""}</span>`;
 }
+/* 日付シート内カレンダー：選んだ日の週だけを1行で出す（‹ ›で週単位に切替） */
+let dsWeekStart = null, SCH_BYDATE = {}, SCH_MIN = null, SCH_MAX = null;
+const addDays = (d, n) => new Date(utcOf(d) + n * 86400000).toISOString().slice(0, 10);
+const sundayOf = d => addDays(d, -wdOf(d));
+function buildWeekCal(){
+  const sel = schState.sel, today = todayJST();
+  if (!sel || !dsWeekStart) return "";
+  const head = ["日","月","火","水","木","金","土"].map((w,i) => `<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("");
+  let cells = "";
+  for (let i = 0; i < 7; i++){
+    const ds = addDays(dsWeekStart, i), evs = SCH_BYDATE[ds] || [], wd = i;
+    const cls = ["cal-day", wd===6?"sat":wd===0?"sun":"", evs.length?"has":"none", ds<today?"past":"", ds===today?"today":"", ds===sel?"sel":""].filter(Boolean).join(" ");
+    const [, mm, dd] = ds.split("-");
+    cells += evs.length
+      ? `<button type="button" class="${cls}" data-day="${ds}" aria-pressed="${ds===sel}" aria-label="${+mm}月${+dd}日 予定${evs.length}件"><span class="n">${+dd}</span>${miniChips(evs)}</button>`
+      : `<span class="${cls}"><span class="n">${+dd}</span></span>`;
+  }
+  const [sy, sm, sd] = dsWeekStart.split("-").map(Number), [, em, ed] = addDays(dsWeekStart, 6).split("-").map(Number);
+  const label = `${sy}年${sm}月${sd}日〜${em !== sm ? em + "月" : ""}${ed}日`;
+  const canPrev = SCH_MIN ? dsWeekStart > sundayOf(SCH_MIN) : false;
+  const canNext = SCH_MAX ? dsWeekStart < sundayOf(SCH_MAX) : false;
+  return `<div class="dc-head"><button type="button" data-wnav="-1" aria-label="前の週" ${canPrev ? "" : "disabled"}>‹</button><span>${label}</span><button type="button" data-wnav="1" aria-label="次の週" ${canNext ? "" : "disabled"}>›</button></div><div class="cal-wd">${head}</div><div class="cal-grid dc-grid">${cells}</div>`;
+}
+
 function renderCal(all, inMonth, months, mLabel, nextEv, today){
   const byDate = {};
   inMonth.forEach(e => (byDate[e.date] = byDate[e.date] || []).push(e));
@@ -164,17 +188,12 @@ function renderCal(all, inMonth, months, mLabel, nextEv, today){
       : `<span class="${cls}"><span class="n">${d}</span>${marks}</span>`;
   }
   const head = ["日","月","火","水","木","金","土"].map((w,i) => `<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("");
-  let miniCells = "";
-  for (let i = 0; i < first; i++) miniCells += `<span class="cal-day blank"></span>`;
-  for (let d = 1; d <= len; d++) {
-    const ds = `${schState.month}-${String(d).padStart(2,"0")}`, evs = byDate[ds] || [], wd = (first + d - 1) % 7;
-    const cls = ["cal-day", wd===6?"sat":wd===0?"sun":"", evs.length?"has":"none", ds<today?"past":"", ds===today?"today":"", ds===schState.sel?"sel":""].filter(Boolean).join(" ");
-    miniCells += evs.length
-      ? `<button type="button" class="${cls}" data-day="${ds}" aria-pressed="${ds===schState.sel}" aria-label="${m}月${d}日 予定${evs.length}件"><span class="n">${d}</span>${miniChips(evs)}</button>`
-      : `<span class="${cls}"><span class="n">${d}</span></span>`;
-  }
-  const mi = months.indexOf(schState.month);
-  dayCalCache = `<div class="dc-head"><button type="button" data-mnav="-1" aria-label="前の月" ${mi <= 0 ? "disabled" : ""}>‹</button><span>${y}年${m}月</span><button type="button" data-mnav="1" aria-label="次の月" ${mi >= months.length - 1 ? "disabled" : ""}>›</button></div><div class="cal-wd">${head}</div><div class="cal-grid dc-grid">${miniCells}</div>`;
+  SCH_BYDATE = {};
+  all.forEach(e => (SCH_BYDATE[e.date] = SCH_BYDATE[e.date] || []).push(e));
+  SCH_MIN = all.length ? all[0].date : null;
+  SCH_MAX = all.length ? all[all.length - 1].date : null;
+  if (schState.sel && (!dsWeekStart || schState.sel < dsWeekStart || schState.sel > addDays(dsWeekStart, 6))) dsWeekStart = sundayOf(schState.sel);
+  dayCalCache = buildWeekCal();
   const cal = `<div class="cal"><div class="cal-wd">${head}</div><div class="cal-grid">${cells}</div>
     <p class="cal-legend"><span><i></i>ライブ</span><span><i class="k-cheki"></i>チェキ会</span><span><i class="k-offkai"></i>オフ会</span><span><i class="k-event"></i>イベント</span><span><b>★</b>重要LIVE</span><span>🎂誕生日</span></p></div>`;
   let detail;
@@ -236,6 +255,11 @@ const schClick = ev => {
   const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.view) { schState.view = t.dataset.view; renderSchedule(); }
   else if (t.dataset.day) { schState.sel = t.dataset.day; renderSchedule(); if (isMobile()) openDay(); }
+  else if (t.dataset.wnav) {
+    dsWeekStart = addDays(dsWeekStart || sundayOf(schState.sel || todayJST()), 7 * (+t.dataset.wnav));
+    dayCalCache = buildWeekCal();
+    if (dsheet.open) document.getElementById("ds-cal").innerHTML = dayCalCache;
+  }
   else if (t.dataset.mnav) {
     const ms = [...new Set(SCHEDULE.map(e => e.date.slice(0,7)))].sort(), i = ms.indexOf(schState.month) + (+t.dataset.mnav);
     if (ms[i]) { schState.month = ms[i]; schState.showPast = false; schState.sel = null; renderSchedule(); if (dsheet.open) openDay(); }
@@ -407,10 +431,7 @@ function fitDaySheet(){
   dsheet.style.left = vv.offsetLeft + "px";
 }
 function openDay(){
-  const calEl = document.getElementById("ds-cal");
-  calEl.innerHTML = dayCalCache;
-  calEl.style.height = ""; calEl.style.overflow = ""; calEl.style.transition = "";
-  dsCalCollapsed = false; dsCalAnim = false; dsCalTarget = false;
+  document.getElementById("ds-cal").innerHTML = dayCalCache;
   dbox.innerHTML = dayHtmlCache || `<p class="sch-empty">この月の予定はまだありません</p>`;
   dbox.scrollTop = 0;
   root.classList.add("lock");
@@ -422,45 +443,6 @@ function openDay(){
 if (window.visualViewport) window.visualViewport.addEventListener("resize", fitDaySheet);
 window.addEventListener("resize", fitDaySheet);
 
-/* スクロールしたらシート内カレンダーを選んだ週だけに畳み、上に戻すと広げる */
-let dsCalCollapsed = false, dsCalAnim = false, dsCalTarget = false;
-function setDsCalCollapsed(on){
-  dsCalTarget = on;
-  const cal = document.getElementById("ds-cal");
-  const grid = cal && cal.querySelector(".dc-grid");
-  if (!grid || dsCalAnim || on === dsCalCollapsed) return;
-  const cells = [...grid.children];
-  const selIdx = cells.findIndex(c => c.classList.contains("sel"));
-  if (on && selIdx < 0) return;
-  const rowStart = on ? Math.floor(selIdx / 7) * 7 : -1;
-  dsCalCollapsed = on;
-  const apply = () => { cells.forEach((c, i) => { c.style.display = on ? ((i >= rowStart && i < rowStart + 7) ? "" : "none") : ""; }); };
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(); return; }
-  dsCalAnim = true;
-  const H0 = cal.offsetHeight;
-  cal.style.height = H0 + "px";
-  cal.style.overflow = "hidden";
-  apply();
-  const H1 = cal.scrollHeight;
-  requestAnimationFrame(() => {
-    cal.style.transition = "height .25s ease";
-    cal.style.height = H1 + "px";
-    setTimeout(() => {
-      cal.style.transition = ""; cal.style.height = ""; cal.style.overflow = ""; dsCalAnim = false;
-      if (dsCalTarget !== dsCalCollapsed) setDsCalCollapsed(dsCalTarget);
-    }, 280);
-  });
-}
-dbox.addEventListener("scroll", () => {
-  if (!dsheet.open) return;
-  const y = dbox.scrollTop;
-  if (y > 24) setDsCalCollapsed(true);
-  else if (y <= 2) setDsCalCollapsed(false);
-}, { passive: true });
-/* 畳んだカレンダーの余白タップでも広げられるように（戻る手段の保険） */
-document.getElementById("ds-cal").addEventListener("click", e => {
-  if (dsCalCollapsed && !e.target.closest("button")) setDsCalCollapsed(false);
-});
 function closeDay(){
   if (!dsheet.open || dsheet.classList.contains("closing")) return;
   dsheet.classList.add("closing");
