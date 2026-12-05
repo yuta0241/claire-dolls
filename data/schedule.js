@@ -100,6 +100,7 @@ const SCHEDULE = [
   {date:"2026-12-20", kind:"live", name:"ライブ（詳細は後日）", venue:"ベルサール虎ノ門"},
   {date:"2026-12-23", kind:"live", name:"ライブ（詳細は後日）", venue:"Zirco TOKYO"},
   {date:"2026-12-24", kind:"live", name:"ライブ（詳細は後日）", venue:"秋葉原サーキット"},
+  {date:"2026-12-24", kind:"live", name:"Girl’s Bomb!! 〜Xmas DAY1〜", venue:"ベルサール秋葉原 B1, 1F／TwinBoxAKIHABARA（24日のみ）／TwinBoxGARAGE", open:"10:30", start:"11:00", price:"前方8500円/一般3500円/当日+1000円（各1D別）", ticket:"https://ticketdive.com/event/XmasGB_Day1", major:true, post:"2129063211223994839", imgs:["images/posts/2129063211223994839-1.webp"]},
   {date:"2026-12-25", kind:"live", name:"ライブ（詳細は後日）", venue:"豊島区民センター"},
   {date:"2026-12-25", kind:"live", name:"横FesｰヨコフェスｰXmas SP！", venue:"S.U.B TOKYO", open:"13:10", start:"13:20", live:"19:50-20:10", meet:"20:35-21:35", price:"前方4000円/一般2500円/当日+1000円（1D別）", perk:"メリークリスマス動画+2pt", ticket:"https://ticketdive.com/event/yokofes_1225", post:"2125917907087659223", imgs:["images/posts/2125917907087659223-1.webp","images/posts/2125917907087659223-2.webp"]},
   {date:"2026-12-26", kind:"live", name:"POP CRUSH -1日遅れのクリスマスライブ-", venue:"渋谷VIDENT", open:"14:15", start:"14:25", price:"前方4500円/一般3000円/当日+1000円", ticket:"https://buzz-ticket.com/e/x68hakhrju"},
