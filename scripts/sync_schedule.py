@@ -158,7 +158,9 @@ def main():
             continue
         e = cands[0]; ch = []
         # 再告知（同じイベント名のまま投稿が差し替わった）場合は告知元と画像も最新に差し替える（2026-12-04 ユーザー指定）
-        if n.get("post") and e.get("post") and n["post"] != e["post"] and n["name"] == e["name"]:
+        # サイト側だけ「@会場名」が付いている場合も同じイベントとして扱う（1部/2部は名前末尾が違うので区別できる）
+        name_core = lambda x: re.sub(r"\s+", "", re.sub(r"@.*$", "", x or "")).lower()
+        if n.get("post") and e.get("post") and n["post"] != e["post"] and name_core(n["name"]) == name_core(e["name"]):
             e["post"] = n["post"]; ch.append("post(再告知)")
             if n.get("_imgs"):
                 saved = [p for p in [save_img(u, n.get("post"), k) for k, u in enumerate(n["_imgs"])] if p]
