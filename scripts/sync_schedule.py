@@ -73,7 +73,7 @@ def rng(s):
     if m: return f"{tm(m[1])}-{tm(m[2])}"
     return "終演後" if s.startswith("終演後") else ""
 
-ALIAS = {"shibuyavident": "渋谷vident", "shibuyaring": "渋谷ring", "tokyo": "", "twinbox": "twinbox"}
+ALIAS = {"shibuyavident": "渋谷vident", "shibuyaring": "渋谷ring", "tokyo": "", "twinbox": "twinbox", "としま区民センター": "豊島区民センター"}
 def vnorm(v):
     v = re.sub(r"[\s　]", "", (v or "").lower())
     for a, b in ALIAS.items(): v = v.replace(a, b)
