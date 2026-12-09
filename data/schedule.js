@@ -109,7 +109,6 @@ const SCHEDULE = [
   {date:"2026-12-29", kind:"live", name:"ライブ（詳細は後日）", venue:"TwinBox AKIHABARA"},
   {date:"2026-12-30", kind:"live", name:"アイドル道場 -アイドル紅一点歌合戦-", venue:"五反田G7/G6", open:"17:40", start:"18:10", price:"前方5000円/一般3000円/当日+1000円（別途1D）", ticket:"https://buzz-ticket.com/e/e8z0oikhgz", post:"2126940233342304490", imgs:["images/posts/2126940233342304490-1.webp"]},
   {date:"2026-12-30", kind:"live", name:"ライブ（詳細は後日）"},
-  {date:"2026-12-31", kind:"live", name:"ライブ（詳細は後日）"},
   {date:"2026-12-31", kind:"live", name:"GIRLS BOX VOL.298 -2026FINAL–", venue:"品川インターシティホール", open:"10:00", start:"10:30", price:"前方8000円/一般4000円/後方2000円", ticket:"https://ticketdive.com/event/GIRLSBOX_2026FINAL", major:true, post:"2130592034704482628", imgs:["images/posts/2130592034704482628-1.webp"]},
   {date:"2027-01-02", kind:"birthday", name:"らむ お誕生日", members:["ゆめの らむ"], note:"Happy Birthday!"},
   {date:"2027-01-02", kind:"live", name:"アイドル甲子園 in SHIBUYA RING", venue:"渋谷RING", open:"10:45", start:"11:00", price:"前売4000円/当日5000円", ticket:"https://user.my-th.jp/tickets/event/RING-0102", major:true, debut:"ゆめのらむ", post:"2128444137724944444", imgs:["images/posts/2128444137724944444-1.webp"]},
