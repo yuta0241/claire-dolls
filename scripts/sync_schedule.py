@@ -32,7 +32,10 @@ def expand(url):
 IMG_DIR = os.path.join(ROOT, "images", "posts")
 # 公式がよく添付する「特典会レギュレーション」の定常画像はサイトに載せない（2026-12-04 ユーザー指定）。
 # 参照画像の平均ハッシュ（16x16）。再アップロードやWebP化で多少変わっても一致とみなす。
-REGULATION_AHASH = "1111111111111111110111111111111111111111111111111111100101111111011110000001001101101111111111100111111111111110010111111111111001001111111111100100101100101110011111111111111001110010110111100111111110000010011111111111111000000000000000000000000000000000"
+REGULATION_AHASHES = [
+"1111111111111111110111111111111111111111111111111111100101111111011110000001001101101111111111100111111111111110010111111111111001001111111111100100101100101110011111111111111001110010110111100111111110000010011111111111111000000000000000000000000000000000",
+"1111111111111111111111111111111111111011111011111111110101111111111110011001111111111000111111111111000011111111111111111111111100011111111100000000000000000000000000000000000000000111111100000000011111111111000000000001111100000000000000010000000000000000",
+]
 def img_urls(cell):
     out = []
     for u in re.split(r"[\s,、]+", (cell or "").strip()):
@@ -53,7 +56,7 @@ def save_img(url, pid, k):
             g = im.convert("L").resize((16, 16), Image.LANCZOS)
             px = list(g.getdata()); avg = sum(px) / len(px)
             h = "".join("1" if p > avg else "0" for p in px)
-            if sum(1 for a, b in zip(h, REGULATION_AHASH) if a != b) <= 25:
+            if any(sum(1 for a, b in zip(h, ref) if a != b) <= 25 for ref in REGULATION_AHASHES):
                 print(f"  特典会レギュレーション画像のためサイトには載せません: {url}")
                 return ""
             if im.width > 800: im = im.resize((800, round(im.height * 800 / im.width)), Image.LANCZOS)
@@ -137,14 +140,17 @@ def main():
     src = fetch_text = open(PATH, encoding="utf-8").read()
     S = json.loads(subprocess.run(["node", "-e", 'eval(require("fs").readFileSync(process.argv[1],"utf8")+";console.log(JSON.stringify(SCHEDULE))")', PATH], capture_output=True, text=True, check=True).stdout)
     log = []; seen = set(); found = []
+    from collections import Counter
+    post_counts = Counter((r.get("投稿ID") or "").strip() for r in rows if (r.get("投稿ID") or "").strip())
     for r in rows:  # シートは新しい投稿が上 → 同じ日・会場は最初(最新)を採用
         n = row_to_entry(r)
         if not n or not n["name"]: continue
         key = (n["date"], vnorm(n["venue"]))
         if key in seen: continue
         seen.add(key)
-        cands = [e for e in S if n.get("post") and e.get("post") == n["post"]] or \
-                [e for e in S if e["date"] == n["date"] and same_venue(e.get("venue", ""), n["venue"])]
+        name_core0 = lambda x: re.sub(r"\s+", "", re.sub(r"@.*$", "", x or "")).lower()
+        cands = [e for e in S if e["date"] == n["date"] and same_venue(e.get("venue", ""), n["venue"])] or \
+                [e for e in S if n.get("post") and e.get("post") == n["post"] and e["date"] == n["date"] and name_core0(e["name"]) == name_core0(n["name"])]
         if len(cands) > 1:
             c2 = [e for e in cands if n.get("start") and e.get("start") == n["start"]]
             cands = c2 if len(c2) == 1 else cands
@@ -162,7 +168,7 @@ def main():
         name_core = lambda x: re.sub(r"\s+", "", re.sub(r"@.*$", "", x or "")).lower()
         if n.get("post") and e.get("post") and n["post"] != e["post"] and name_core(n["name"]) == name_core(e["name"]):
             e["post"] = n["post"]; ch.append("post(再告知)")
-            if n.get("_imgs"):
+            if n.get("_imgs") and post_counts.get(n["post"], 0) <= 1:
                 saved = [p for p in [save_img(u, n.get("post"), k) for k, u in enumerate(n["_imgs"])] if p]
                 if saved: e["imgs"] = saved; ch.append("imgs(再告知)")
         if "画像参照" in e.get("venue", "") and n["venue"] and "画像参照" not in n["venue"]:
