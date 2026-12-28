@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261228">
+<link rel="stylesheet" href="css/style.css?v=20261228-2">
 </head>
 <body>
 
@@ -167,14 +167,15 @@
     <div class="grab" id="grab" aria-hidden="true"><span></span></div>
     <div class="p-photo">
       <img id="p-img" alt="">
-      <button class="p-nav prev" type="button" id="p-prev" aria-label="前のメンバー">‹</button>
-      <button class="p-nav next" type="button" id="p-next" aria-label="次のメンバー">›</button>
     </div>
+    <button class="p-nav prev" type="button" id="p-prev" aria-label="前のメンバー">‹</button>
+    <button class="p-nav next" type="button" id="p-next" aria-label="次のメンバー">›</button>
     <button class="p-close" type="button" id="p-close" aria-label="閉じる">×</button>
     <div class="p-body" id="p-body">
       <p class="p-color"><i></i><span id="p-colorname"></span></p>
       <h3 id="p-name"></h3>
       <p class="p-read" id="p-read"></p>
+      <div class="p-profile" id="p-profile" hidden><img id="p-profile-img" alt=""><p class="p-profile-loading" id="p-profile-loading">読み込み中…</p></div>
       <dl class="p-facts" id="p-facts"></dl>
       <div class="p-comment"><h4>メッセージ</h4><p id="p-comment"></p></div>
       <div class="p-links" id="p-links"></div>
@@ -191,10 +192,10 @@
 <script src="data/news.js"></script>
 <script src="data/venues.js"></script>
 <script src="data/schedule.js"></script>
-<script src="data/members.js?v=20261228-2"></script>
+<script src="data/members.js?v=20261228-3"></script>
 <script src="data/videos.js"></script>
 <script src="data/music.js"></script>
-<script src="js/main.js?v=20261228"></script>
+<script src="js/main.js?v=20261228-2"></script>
 <!-- ============================================================
   Claire♡Dolls ファンサイト用 起動時ポップアップ
   ポスターはスケジュール側と同じ画像ファイルを使う

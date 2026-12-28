@@ -321,6 +321,7 @@ const dlg = document.getElementById("profile");
 const sheet = document.getElementById("sheet");
 const $ = id => document.getElementById(id);
 let cur = 0;
+const profileCache = {};
 
 function fillProfile(i){
   cur = (i + MEMBERS.length) % MEMBERS.length;
@@ -338,6 +339,25 @@ function fillProfile(i){
     ["血液型","blood"], ["趣味","hobby"], ["特技","skill"]];
   $("p-facts").innerHTML = FACTS.filter(([, k]) => m[k] && !m.hide.includes(k)).map(([label, k]) => fact(label, m[k])).join("");
   const c = $("p-comment"); c.textContent = m.comment || "準備中"; c.className = m.comment ? "" : "off";
+  /* プロフィール画像があるメンバーは画像をそのまま表示し、SNSリンクだけ下に残す */
+  const prof = $("p-profile"), pimg = $("p-profile-img"), pload = $("p-profile-loading");
+  const showFacts = () => { sheet.classList.remove("profile-mode"); prof.hidden = true;
+    $("p-facts").hidden = false; document.querySelector(".p-comment").hidden = false; };
+  if (m.profile) {
+    sheet.classList.add("profile-mode"); prof.hidden = false;
+    $("p-facts").hidden = true; document.querySelector(".p-comment").hidden = true;
+    pimg.alt = m.name + "のプロフィール";
+    const cached = profileCache[m.profile];
+    if (cached) { pimg.src = cached; pimg.hidden = false; pload.hidden = true; }
+    else {
+      pimg.hidden = true; pload.hidden = false; pload.textContent = "読み込み中…";
+      const token = cur;
+      fetch(m.profile).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(uri => { profileCache[m.profile] = uri.trim();
+          if (token === cur) { pimg.src = profileCache[m.profile]; pimg.hidden = false; pload.hidden = true; } })
+        .catch(() => { if (token === cur) showFacts(); });
+    }
+  } else showFacts();
   const SNS = {
   x:         {label:"X",         icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>',
               url: id => `https://x.com/${encodeURIComponent(id)}`},

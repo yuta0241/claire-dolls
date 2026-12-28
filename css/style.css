@@ -246,10 +246,22 @@ a.soc:focus-visible{outline:3px solid var(--peri-deep);outline-offset:3px}
 a.p-link:hover{background:var(--peri-deep);color:#fff}
 .p-link.off{border-color:var(--line);color:#a9aacb;font-weight:500}
 
+
+/* プロフィール画像表示モード */
+.sheet.profile-mode .p-photo,.sheet.profile-mode .p-color,.sheet.profile-mode .p-body h3,.sheet.profile-mode .p-read{display:none}
+.sheet.profile-mode .p-body{padding:14px 14px 20px}
+.p-profile{position:relative;aspect-ratio:1170/1655;background:var(--mist);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.p-profile img{display:block;width:100%;height:100%;object-fit:contain}
+.p-profile-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;color:var(--ink-soft);font-size:14px}
+.sheet.profile-mode .p-links{justify-content:center}
+.sheet.profile-mode .p-nav{top:50%}
+
 @media(min-width:701px){
   .grab{display:none}
   dialog#profile{margin:auto;width:min(820px,92vw)}
   .sheet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:minmax(0,1fr);max-height:88vh;border-radius:28px;box-shadow:0 20px 60px rgba(72,74,114,.35)}
+  dialog#profile:has(.sheet.profile-mode){width:min(560px,92vw)}
+  .sheet.profile-mode{display:block;max-height:92vh}
   .p-photo{height:auto;max-height:none;min-height:500px;border-bottom:0;border-right:5px solid var(--mc);box-shadow:none}
   .p-body{padding:36px 32px}
   dialog#profile[open] .sheet{animation:ppop .28s cubic-bezier(.2,.9,.3,1.2)}
