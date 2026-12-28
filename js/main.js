@@ -332,8 +332,11 @@ function fillProfile(i){
   $("p-name").textContent = m.name;
   $("p-read").textContent = m.read;
   const fact = (label, v) => `<div class="fact"><dt>${label}</dt><dd class="${v?'':'off'}">${v?esc(v):'準備中'}</dd></div>`;
-  const FACTS = [["誕生日","birthday"], ["血液型","blood"], ["趣味","hobby"], ["特技","skill"]];
-  $("p-facts").innerHTML = FACTS.filter(([, k]) => !m.hide.includes(k)).map(([label, k]) => fact(label, m[k])).join("");
+  const FACTS = [["ニックネーム","nickname"], ["誕生日","birthday"], ["MBTI","mbti"],
+    ["好きな食べ物","food"], ["好きなキャラクター","character"], ["好きなくれどる曲","song"],
+    ["自分だけの謎ルール","rule"], ["マイブーム","boom"], ["沼落ち注意ポイント","point"],
+    ["血液型","blood"], ["趣味","hobby"], ["特技","skill"]];
+  $("p-facts").innerHTML = FACTS.filter(([, k]) => m[k] && !m.hide.includes(k)).map(([label, k]) => fact(label, m[k])).join("");
   const c = $("p-comment"); c.textContent = m.comment || "準備中"; c.className = m.comment ? "" : "off";
   const SNS = {
   x:         {label:"X",         icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>',

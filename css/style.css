@@ -231,7 +231,8 @@ dialog#profile.closing .sheet{animation:pdown .22s ease-in forwards}
 .off{color:#a9aacb!important;font-weight:500!important}
 .p-comment{border:1.5px dashed var(--peri);border-radius:16px;padding:10px 16px;margin-bottom:14px}
 .p-comment h4{margin:0;font-size:12px;color:var(--peri-deep)}
-.p-comment p{margin:0;font-size:14px}
+.p-comment p{margin:0;font-size:14px;white-space:pre-line}
+.fact dd{overflow-wrap:anywhere}
 .p-links{display:flex;align-items:center;gap:12px}
 .follow{font-family:"Fredoka",sans-serif;font-weight:600;font-size:12px;letter-spacing:.16em;color:var(--peri-deep);margin-right:2px}
 .soc{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;box-shadow:0 4px 10px rgba(72,74,114,.25);transition:.15s;-webkit-tap-highlight-color:transparent}
